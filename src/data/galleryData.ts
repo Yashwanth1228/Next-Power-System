@@ -1,0 +1,68 @@
+import { GalleryItem } from "@/types/gallery";
+
+export const galleryItemsData: GalleryItem[] = [
+  {
+    id: "gal-1",
+    title: "Telecom PIU Panel Maintenance",
+    category: "telecom",
+    categoryLabel: "Telecom Services",
+    description: "Inspection and preventive maintenance visit for telecom power interface unit.",
+    mediaPlaceholderLabel: "Telecom PIU Technical Media",
+  },
+  {
+    id: "gal-2",
+    title: "PMU & PU Unit Verification",
+    category: "telecom",
+    categoryLabel: "Telecom Services",
+    description: "Panel performance audit and power management unit health check.",
+    mediaPlaceholderLabel: "PIU Panel Inspection View",
+  },
+  {
+    id: "gal-3",
+    title: "Electric Scooter Powertrain Conversion",
+    category: "ev",
+    categoryLabel: "EV Conversion",
+    description: "Petrol engine removal and electric motor mounting overview.",
+    mediaPlaceholderLabel: "EV Conversion Media Placeholder",
+  },
+  {
+    id: "gal-4",
+    title: "Electric Motor & Battery Placement",
+    category: "ev",
+    categoryLabel: "EV Conversion",
+    description: "Battery system integration and power wiring setup view.",
+    mediaPlaceholderLabel: "EV Component Fitment View",
+  },
+  {
+    id: "gal-5",
+    title: "UPS Power Assembly System",
+    category: "ups",
+    categoryLabel: "UPS Solutions",
+    description: "UPS unit built and supplied by Next Power System.",
+    mediaPlaceholderLabel: "UPS Unit Manufacturing View",
+  },
+  {
+    id: "gal-6",
+    title: "Commercial UPS Backup System",
+    category: "ups",
+    categoryLabel: "UPS Solutions",
+    description: "Commercial power backup installation overview.",
+    mediaPlaceholderLabel: "UPS System Media Placeholder",
+  },
+  {
+    id: "gal-7",
+    title: "Tailored Apparel Crafting",
+    category: "garments",
+    categoryLabel: "Tailored Garments",
+    description: "Tailored clothes crafted to client specifications.",
+    mediaPlaceholderLabel: "Garments Tailoring View",
+  },
+  {
+    id: "gal-8",
+    title: "Garments Collection Showcase",
+    category: "garments",
+    categoryLabel: "Tailored Garments",
+    description: "Tailored garment apparel showcase item.",
+    mediaPlaceholderLabel: "Garments Media Placeholder",
+  },
+];

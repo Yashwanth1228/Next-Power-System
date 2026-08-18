@@ -1,0 +1,66 @@
+import React from "react";
+import { garmentsData } from "@/data/garmentsData";
+import { Container } from "@/components/ui/Container";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
+import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
+import { ArrowRight, Scissors } from "lucide-react";
+
+export const GarmentsHomeSection: React.FC = () => {
+  return (
+    <section className="py-16 sm:py-24 bg-[#FFF7ED] text-slate-900 border-b border-orange-200/80">
+      <Container size="xl" className="space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex items-center gap-2">
+              <Badge variant="purple" className="uppercase">
+                APPAREL DIVISION
+              </Badge>
+              <span className="text-[10px] font-mono text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded flex items-center gap-1">
+                <Scissors className="w-3 h-3 text-purple-600" />
+                Tailored Garments
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Tailored Garments for Everyday Needs
+            </h2>
+            <p className="text-slate-700 text-sm sm:text-base leading-relaxed">
+              {garmentsData.description}
+            </p>
+          </div>
+          <div className="lg:col-span-5 flex justify-start lg:justify-end">
+            <Button href="/garments" variant="primary" size="md">
+              Explore Garments
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {garmentsData.items.map((item) => (
+            <Card key={item.id} className="bg-white border-orange-200/60 p-2 shadow-xs hover:border-purple-300 transition-colors">
+              <ImagePlaceholder
+                label={item.title}
+                sublabel="Garments Media Placeholder"
+                aspectRatio="square"
+                className="rounded-lg border-slate-100"
+              />
+              <CardHeader className="p-4">
+                <Badge variant="purple" className="w-fit mb-2 text-[10px]">
+                  {item.categoryPlaceholder}
+                </Badge>
+                <CardTitle className="text-base font-bold text-slate-900">
+                  {item.title}
+                </CardTitle>
+                <CardDescription className="text-xs text-slate-600 mt-1">
+                  {item.description}
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+};

@@ -1,0 +1,68 @@
+import { BusinessDivision } from "@/types/division";
+
+export const businessDivisions: BusinessDivision[] = [
+  {
+    id: "telecom-services",
+    slug: "telecom-services",
+    title: "Telecom Services",
+    shortDescription: "Specialized PIU panel units, preventive maintenance, breakdown support, and technical audits for telecom tower infrastructure.",
+    fullDescription: "Next Power System delivers comprehensive power interface management and field engineering support for mobile towers, ensuring continuous uptime through certified inspection routines and unit supply.",
+    href: "/telecom-services",
+    iconName: "Radio",
+    badge: "Core Division",
+    keyHighlights: [
+      "PMU, PU, PSU, ACPDB & IPU power unit expertise",
+      "Preventive maintenance inspection contracts",
+      "Emergency breakdown response & engineer dispatch",
+      "Comprehensive panel performance & health audits",
+    ],
+  },
+  {
+    id: "ev-conversion",
+    slug: "ev-conversion",
+    title: "EV Scooter Conversion",
+    shortDescription: "Converting conventional petrol scooters into clean battery/electric scooters by integrating electric motors and battery packs.",
+    fullDescription: "Empowering clean urban mobility by engineering custom retrofit solutions that convert existing petrol two-wheelers into efficient electric scooters.",
+    href: "/ev-conversion",
+    iconName: "Zap",
+    badge: "Mobility",
+    keyHighlights: [
+      "Petrol engine removal & powertrain swap",
+      "Electric motor & battery integration",
+      "Eco-friendly retrofit engineering",
+      "Tailored conversion consultation",
+    ],
+  },
+  {
+    id: "ups-solutions",
+    slug: "ups-solutions",
+    title: "UPS Manufacturing & Sales",
+    shortDescription: "Designing, manufacturing, and supplying uninterrupted power supply (UPS) systems for corporate and commercial applications.",
+    fullDescription: "Reliable power backup solutions engineered and manufactured to protect critical infrastructure, technical equipment, and commercial installations.",
+    href: "/ups-solutions",
+    iconName: "BatteryCharging",
+    badge: "Power",
+    keyHighlights: [
+      "In-house UPS engineering & assembly",
+      "Custom commercial power backup design",
+      "Supply, installation & ongoing technical support",
+      "Quality tested power protection systems",
+    ],
+  },
+  {
+    id: "garments",
+    slug: "garments",
+    title: "Tailored Garments",
+    shortDescription: "Precision apparel and tailored garment solutions customized to meet specific client requirements.",
+    fullDescription: "Offering quality garment craftsmanship and tailored apparel solutions with dedicated attention to material selection and precision fit.",
+    href: "/garments",
+    iconName: "Scissors",
+    badge: "Apparel",
+    keyHighlights: [
+      "Custom garment tailoring",
+      "Client-focused design & fitting",
+      "Quality fabric selection",
+      "Dedicated craftsmanship",
+    ],
+  },
+];

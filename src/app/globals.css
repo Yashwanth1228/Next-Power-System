@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Primary Light Surface System */
+    --bg-light-primary: #F8FAFC;
+    --bg-light-secondary: #F5F7FA;
+    --bg-light-soft: #EEF2F7;
+    --bg-light-pure: #FFFFFF;
+    --bg-light-warm: #FFF7ED;
+
+    /* Primary Dark Surface System */
+    --bg-dark-obsidian: #08090D;
+    --bg-dark-navy: #0B1020;
+    --bg-dark-midnight: #111827;
+    --bg-dark-slate: #1E293B;
+
+    --foreground: #0F172A;
+    --foreground-dark: #F8FAFC;
+
+    --card: #FFFFFF;
+    --card-foreground: #0F172A;
+    --card-border: #E2E8F0;
+
+    /* Primary Action CTA (ORANGE) */
+    --primary-orange: #F97316;
+    --primary-orange-hover: #FB923C;
+
+    /* Supporting Corporate Blue & Deep Navy */
+    --primary-blue: #2563EB;
+    --primary-blue-hover: #1D4ED8;
+    --navy-deep: #0B1020;
+
+    /* Technology, Energy & Apparel Accents */
+    --accent-purple: #8B5CF6;
+    --accent-purple-light: #F3E8FF;
+    --accent-cyan: #06B6D4;
+    --accent-cyan-light: #ECFEFF;
+    --accent-emerald: #10B981;
+    --accent-emerald-light: #ECFDF5;
+    --accent-amber: #F59E0B;
+    --accent-amber-light: #FFFBEB;
+    --accent-bronze: #D4A373;
+
+    /* Neutral & Metallic System */
+    --silver-cool: #94A3B8;
+    --platinum: #CBD5E1;
+    --off-white: #F8FAFC;
+
+    --muted: #F1F5F9;
+    --muted-foreground: #64748B;
+
+    --border: #E2E8F0;
+    --border-dark: #1E293B;
+
+    --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+@theme {
+  --color-primary-orange: var(--primary-orange);
+  --color-primary-orange-hover: var(--primary-orange-hover);
+  --color-primary-blue: var(--primary-blue);
+  --color-navy-deep: var(--navy-deep);
+
+  --color-bg-light-primary: var(--bg-light-primary);
+  --color-bg-light-secondary: var(--bg-light-secondary);
+  --color-bg-light-soft: var(--bg-light-soft);
+  --color-bg-light-pure: var(--bg-light-pure);
+  --color-bg-light-warm: var(--bg-light-warm);
+
+  --color-bg-dark-obsidian: var(--bg-dark-obsidian);
+  --color-bg-dark-navy: var(--bg-dark-navy);
+  --color-bg-dark-midnight: var(--bg-dark-midnight);
+  --color-bg-dark-slate: var(--bg-dark-slate);
+
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-emerald: var(--accent-emerald);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-bronze: var(--accent-bronze);
+
+  --color-silver-cool: var(--silver-cool);
+  --color-platinum: var(--platinum);
+  --color-off-white: var(--off-white);
+
+  --font-sans: var(--font-sans);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg-light-primary);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Glass Header - Obsidian Dark */
+.glass-nav {
+  background-color: rgba(8, 9, 13, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Engineering Technical Blueprint & Grid Backgrounds */
+.tech-grid-dark {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+}
+
+.tech-grid-cyan {
+  background-size: 36px 36px;
+  background-image: 
+    linear-gradient(to right, rgba(6, 182, 212, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
+}
+
+.tech-grid-light {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+}
+
+/* Custom Card Gradients & Panel Styles */
+.card-panel-dark {
+  background: linear-gradient(180deg, #162032 0%, #0F172A 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-panel-light {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+}
+
+/* Accent Lines & Dividers */
+.purple-orange-line {
+  height: 3px;
+  background: linear-gradient(90deg, #8B5CF6 0%, #F97316 100%);
+  border-radius: 9999px;
+}
+
+.emerald-cyan-line {
+  height: 3px;
+  background: linear-gradient(90deg, #10B981 0%, #06B6D4 100%);
+  border-radius: 9999px;
+}
+
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid var(--primary-orange);
+  outline-offset: 2px;
+}
