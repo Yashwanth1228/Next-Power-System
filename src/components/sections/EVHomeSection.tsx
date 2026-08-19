@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { motion } from "framer-motion";
 import { evData } from "@/data/evData";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -44,20 +47,29 @@ export const EVHomeSection: React.FC = () => {
           <div className="w-full h-1.5 emerald-cyan-line rounded-full hidden sm:block" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {evData.conceptSteps.map((step) => (
-              <Card key={step.stepNumber} className="bg-white border-slate-200 hover:border-emerald-400 transition-all text-slate-900 shadow-sm">
-                <CardHeader className="p-5">
-                  <div className="w-8 h-8 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-xs flex items-center justify-center mb-3">
-                    0{step.stepNumber}
-                  </div>
-                  <CardTitle className="text-base font-bold text-slate-900">
-                    {step.title}
-                  </CardTitle>
-                  <CardDescription className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                    {step.description}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+            {evData.conceptSteps.map((step, idx) => (
+              <motion.div
+                key={step.stepNumber}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-30px" }}
+                transition={{ duration: 0.45, delay: idx * 0.1 }}
+                whileHover={{ y: -6, scale: 1.02 }}
+              >
+                <Card className="bg-white border-slate-200 hover:border-emerald-400 transition-all text-slate-900 shadow-sm h-full">
+                  <CardHeader className="p-5">
+                    <div className="w-8 h-8 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-xs flex items-center justify-center mb-3">
+                      0{step.stepNumber}
+                    </div>
+                    <CardTitle className="text-base font-bold text-slate-900">
+                      {step.title}
+                    </CardTitle>
+                    <CardDescription className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                      {step.description}
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </motion.div>
             ))}
           </div>
         </div>

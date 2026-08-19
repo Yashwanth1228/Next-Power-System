@@ -20,33 +20,33 @@ export default function GarmentsPage() {
     <>
       <PageHero
         pill="Apparel Division"
-        pillVariant="bronze"
+        pillVariant="purple"
         title="Tailored Garments & Clothing Offerings"
         description="Offering tailored garments crafted to meet client specifications."
         breadcrumbs={[{ label: "Solutions", href: "/#divisions" }, { label: "Tailored Garments" }]}
       />
 
-      <section className="py-16 bg-[#F8FAFC] border-b border-slate-200">
+      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
         <Container size="xl" className="space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <Badge variant="bronze" className="w-fit">Tailored Apparel</Badge>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+              <Badge variant="purple" className="w-fit">Tailored Apparel</Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
                 Garments Division Overview
               </h2>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p className="text-[#475569] text-sm sm:text-base leading-relaxed">
                 {garmentsData.description}
               </p>
             </div>
 
             <div className="lg:col-span-5">
-              <Card className="p-6 bg-[#0B1220] text-white border-slate-800 space-y-4 shadow-xl">
-                <div className="flex items-center gap-2 text-amber-400 text-xs font-mono">
+              <Card className="p-6 bg-[#F8FAFC] text-slate-900 border-slate-200 space-y-4 shadow-sm">
+                <div className="flex items-center gap-2 text-purple-600 text-xs font-mono font-bold">
                   <AlertCircle className="w-4 h-4" />
                   <span>Catalog Notice</span>
                 </div>
-                <h3 className="text-lg font-bold text-white">Pending Catalog Data</h3>
-                <p className="text-xs text-slate-300 leading-relaxed font-mono">
+                <h3 className="text-lg font-bold text-[#0F172A]">Pending Catalog Data</h3>
+                <p className="text-xs text-[#475569] leading-relaxed font-mono">
                   {garmentsData.notice}
                 </p>
               </Card>
@@ -54,10 +54,10 @@ export default function GarmentsPage() {
           </div>
 
           {/* Garments Collection Showcase Shell */}
-          <div className="space-y-6 pt-4 border-t border-slate-200">
+          <div className="space-y-6 pt-8 border-t border-slate-100">
             <SectionHeader
               pill="Collection Shell"
-              pillVariant="bronze"
+              pillVariant="purple"
               title="Garment Collection Showcase"
               description="A flexible product layout ready for future client catalog integration."
               align="left"
@@ -66,7 +66,7 @@ export default function GarmentsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {garmentsData.items.map((item) => (
-                <Card key={item.id} className="bg-white border-slate-200 p-2 hover:border-amber-300 transition-colors">
+                <Card key={item.id} className="bg-white border-slate-200 p-2 hover:border-purple-300 shadow-sm transition-all">
                   <ImagePlaceholder
                     label={item.title}
                     sublabel="Garments Media Placeholder"
@@ -74,13 +74,13 @@ export default function GarmentsPage() {
                     className="rounded-lg border-slate-100"
                   />
                   <CardHeader className="p-4">
-                    <Badge variant="bronze" className="w-fit mb-2 text-[10px]">
+                    <Badge variant="purple" className="w-fit mb-2 text-[10px]">
                       {item.categoryPlaceholder}
                     </Badge>
-                    <CardTitle className="text-base font-bold text-slate-900">
+                    <CardTitle className="text-base font-bold text-[#0F172A]">
                       {item.title}
                     </CardTitle>
-                    <CardDescription className="text-xs text-slate-600 mt-1">
+                    <CardDescription className="text-xs text-[#475569] mt-1">
                       {item.description}
                     </CardDescription>
                   </CardHeader>

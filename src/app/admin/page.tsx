@@ -1,7 +1,7 @@
 import React from "react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { Shield, ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 
 export const metadata = {
   title: "Admin Portal — Phase 2 CMS Placeholder",
@@ -12,12 +12,16 @@ export default function AdminPlaceholderPage() {
   return (
     <div className="min-h-[85vh] bg-slate-900 text-white flex items-center justify-center py-20">
       <Container size="sm" className="text-center space-y-6">
-        <div className="w-16 h-16 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center mx-auto shadow-lg">
-          <Shield className="w-8 h-8" />
+        <div className="p-3 bg-white rounded-2xl shadow-xl inline-block mx-auto">
+          <img
+            src="/images/logo.png"
+            alt="Next Power System — Delivering Value Through Service Excellence"
+            className="h-14 w-auto object-contain"
+          />
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-mono font-bold text-blue-400 uppercase tracking-widest flex items-center justify-center gap-1.5">
+          <span className="text-xs font-mono font-bold text-orange-400 uppercase tracking-widest flex items-center justify-center gap-1.5">
             <Lock className="w-3.5 h-3.5" />
             Protected Route Shell
           </span>

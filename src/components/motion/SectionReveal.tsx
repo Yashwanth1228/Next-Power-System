@@ -1,43 +1,38 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import React from "react";
+import { motion, useInView } from "framer-motion";
 
 interface SectionRevealProps {
   children: React.ReactNode;
-  delay?: number;
   className?: string;
+  delay?: number;
+  duration?: number;
+  yOffset?: number;
+  once?: boolean;
 }
 
 export const SectionReveal: React.FC<SectionRevealProps> = ({
   children,
-  delay = 0,
   className = "",
+  delay = 0,
+  duration = 0.6,
+  yOffset = 30,
+  once = true,
 }) => {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handleChange = () => setPrefersReducedMotion(mediaQuery.matches);
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  const ref = React.useRef(null);
+  const isInView = useInView(ref, { once, margin: "-50px" });
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.4, delay, ease: "easeOut" }}
+      ref={ref}
+      initial={{ opacity: 0, y: yOffset }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: yOffset }}
+      transition={{
+        duration,
+        delay,
+        ease: [0.25, 0.1, 0.25, 1] as const,
+      }}
       className={className}
     >
       {children}

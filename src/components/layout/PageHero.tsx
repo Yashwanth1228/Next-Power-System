@@ -2,6 +2,7 @@ import React from "react";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs, BreadcrumbItem } from "./Breadcrumbs";
+import { WordReveal } from "@/components/motion/WordReveal";
 import { cn } from "@/lib/utils";
 
 interface PageHeroProps {
@@ -24,12 +25,12 @@ export const PageHero: React.FC<PageHeroProps> = ({
   return (
     <div
       className={cn(
-        "relative py-14 sm:py-16 border-b border-slate-800 text-white overflow-hidden bg-[#08090D] tech-grid-dark",
+        "relative -mt-[76px] sm:-mt-[88px] pt-24 sm:pt-28 pb-14 sm:pb-16 border-b border-slate-200/90 text-slate-900 overflow-hidden bg-[#F8FAFC] tech-grid-light",
         className
       )}
     >
       {/* Background ambient radial light */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-gradient-to-br from-purple-600/15 via-blue-600/10 to-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-gradient-to-br from-cyan-500/5 via-orange-500/5 to-purple-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <Container size="xl" className="relative z-10 space-y-4">
         <Breadcrumbs items={breadcrumbs} className="mb-2" />
@@ -41,12 +42,12 @@ export const PageHero: React.FC<PageHeroProps> = ({
             </Badge>
           )}
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            {title}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+            <WordReveal text={title} />
           </h1>
 
           {description && (
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-normal pt-1">
+            <p className="text-base sm:text-lg text-[#475569] leading-relaxed font-normal pt-1">
               {description}
             </p>
           )}

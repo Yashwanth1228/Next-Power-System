@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { motion } from "framer-motion";
 import { garmentsData } from "@/data/garmentsData";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -9,8 +12,8 @@ import { ArrowRight, Scissors } from "lucide-react";
 
 export const GarmentsHomeSection: React.FC = () => {
   return (
-    <section className="py-16 sm:py-24 bg-[#FFF7ED] text-slate-900 border-b border-orange-200/80">
-      <Container size="xl" className="space-y-12">
+    <section className="py-16 sm:py-24 bg-[#F8FAFC] text-slate-900 border-b border-slate-200 tech-grid-light relative overflow-hidden">
+      <Container size="xl" className="space-y-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center gap-2">
@@ -25,7 +28,7 @@ export const GarmentsHomeSection: React.FC = () => {
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
               Tailored Garments for Everyday Needs
             </h2>
-            <p className="text-slate-700 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               {garmentsData.description}
             </p>
           </div>
@@ -38,26 +41,35 @@ export const GarmentsHomeSection: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {garmentsData.items.map((item) => (
-            <Card key={item.id} className="bg-white border-orange-200/60 p-2 shadow-xs hover:border-purple-300 transition-colors">
-              <ImagePlaceholder
-                label={item.title}
-                sublabel="Garments Media Placeholder"
-                aspectRatio="square"
-                className="rounded-lg border-slate-100"
-              />
-              <CardHeader className="p-4">
-                <Badge variant="purple" className="w-fit mb-2 text-[10px]">
-                  {item.categoryPlaceholder}
-                </Badge>
-                <CardTitle className="text-base font-bold text-slate-900">
-                  {item.title}
-                </CardTitle>
-                <CardDescription className="text-xs text-slate-600 mt-1">
-                  {item.description}
-                </CardDescription>
-              </CardHeader>
-            </Card>
+          {garmentsData.items.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-30px" }}
+              transition={{ duration: 0.45, delay: idx * 0.12 }}
+              whileHover={{ y: -6, scale: 1.02 }}
+            >
+              <Card className="bg-white border-slate-200 p-2 shadow-xs hover:border-purple-300 transition-all text-slate-900 h-full">
+                <ImagePlaceholder
+                  label={item.title}
+                  sublabel="Garments Media Placeholder"
+                  aspectRatio="square"
+                  className="rounded-lg border-slate-100"
+                />
+                <CardHeader className="p-4">
+                  <Badge variant="purple" className="w-fit mb-2 text-[10px]">
+                    {item.categoryPlaceholder}
+                  </Badge>
+                  <CardTitle className="text-base font-bold text-slate-900">
+                    {item.title}
+                  </CardTitle>
+                  <CardDescription className="text-xs text-slate-600 mt-1">
+                    {item.description}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </motion.div>
           ))}
         </div>
       </Container>

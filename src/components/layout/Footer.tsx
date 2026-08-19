@@ -16,16 +16,12 @@ export const Footer: React.FC = () => {
           {/* Column 1: Company Profile */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-orange-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md">
-                NP
-              </div>
-              <div className="flex flex-col">
-                <span className="font-extrabold text-xl text-white tracking-tight leading-none">
-                  NEXT POWER
-                </span>
-                <span className="text-[10px] font-mono font-semibold text-orange-400 tracking-widest uppercase mt-0.5">
-                  SYSTEM
-                </span>
+              <div className="p-2 bg-white rounded-xl shadow-md inline-block">
+                <img
+                  src="/images/logo.png"
+                  alt="Next Power System — Delivering Value Through Service Excellence"
+                  className="h-12 w-auto object-contain"
+                />
               </div>
             </div>
 

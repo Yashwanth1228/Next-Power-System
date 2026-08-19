@@ -21,7 +21,7 @@ export default function GalleryPage() {
         breadcrumbs={[{ label: "Gallery" }]}
       />
 
-      <section className="py-16 bg-[#0B1220] text-white border-b border-slate-800/80 tech-grid-dark">
+      <section className="py-16 sm:py-20 bg-white text-slate-900 border-b border-slate-200/90">
         <Container size="xl">
           <GalleryGrid />
         </Container>

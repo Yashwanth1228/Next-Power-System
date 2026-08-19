@@ -24,19 +24,19 @@ export default function TelecomServicesPage() {
         breadcrumbs={[{ label: "Solutions", href: "/#divisions" }, { label: "Telecom Services" }]}
       />
 
-      <section className="py-16 bg-[#0B1220] text-white border-b border-slate-800/80 tech-grid-cyan">
+      <section className="py-16 sm:py-20 bg-white text-slate-900 border-b border-slate-200/90">
         <Container size="xl" className="space-y-14">
           {/* PIU Unit Cards */}
           <div className="space-y-6">
-            <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-              <div className="p-2 bg-cyan-950/80 border border-cyan-800/60 text-cyan-400 rounded-lg">
+            <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+              <div className="p-2 bg-cyan-50 border border-cyan-200 text-cyan-700 rounded-lg">
                 <Radio className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-extrabold text-[#0F172A]">
                   PIU (Power Interface Unit) Panels & Modules
                 </h2>
-                <p className="text-xs font-mono text-slate-400">
+                <p className="text-xs font-mono text-slate-500">
                   Confirmed technical unit classifications for telecom tower power management.
                 </p>
               </div>
@@ -44,18 +44,18 @@ export default function TelecomServicesPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {piuUnitsData.map((unit) => (
-                <Card key={unit.id} className="bg-[#162032] border-slate-800 hover:border-cyan-900/60 transition-colors">
+                <Card key={unit.id} className="bg-[#F8FAFC] border-slate-200 hover:border-cyan-300 shadow-sm transition-all">
                   <CardHeader className="p-6">
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-800/60 px-2.5 py-1 rounded">
+                      <span className="text-xs font-mono font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2.5 py-1 rounded">
                         {unit.code}
                       </span>
                       <Badge variant="cyan">PIU Module</Badge>
                     </div>
-                    <CardTitle className="text-base font-bold text-white">
+                    <CardTitle className="text-base font-bold text-[#0F172A]">
                       {unit.name}
                     </CardTitle>
-                    <CardDescription className="text-sm text-slate-300 mt-2">
+                    <CardDescription className="text-sm text-[#475569] mt-2">
                       {unit.description}
                     </CardDescription>
                   </CardHeader>
@@ -66,15 +66,15 @@ export default function TelecomServicesPage() {
 
           {/* Confirmed Services List */}
           <div className="space-y-6 pt-4">
-            <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-              <div className="p-2 bg-slate-900 border border-slate-800 text-blue-400 rounded-lg">
+            <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+              <div className="p-2 bg-slate-100 border border-slate-200 text-blue-600 rounded-lg">
                 <Wrench className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-extrabold text-[#0F172A]">
                   Technical Service Capabilities & Maintenance
                 </h2>
-                <p className="text-xs font-mono text-slate-400">
+                <p className="text-xs font-mono text-slate-500">
                   Services offered for telecom power interface units and site maintenance.
                 </p>
               </div>
@@ -82,15 +82,15 @@ export default function TelecomServicesPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {telecomServicesList.map((service) => (
-                <Card key={service.id} className="bg-[#162032] border-slate-800">
+                <Card key={service.id} className="bg-[#F8FAFC] border-slate-200 shadow-sm">
                   <CardHeader className="p-6">
                     <div className="flex items-start gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-5 h-5 text-cyan-600 shrink-0 mt-0.5" />
                       <div>
-                        <CardTitle className="text-base font-bold text-white">
+                        <CardTitle className="text-base font-bold text-[#0F172A]">
                           {service.name}
                         </CardTitle>
-                        <CardDescription className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+                        <CardDescription className="text-sm text-[#475569] mt-1.5 leading-relaxed">
                           {service.description}
                         </CardDescription>
                       </div>

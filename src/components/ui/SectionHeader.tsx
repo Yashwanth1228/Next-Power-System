@@ -1,6 +1,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Badge } from "./Badge";
+import { WordReveal } from "@/components/motion/WordReveal";
 
 interface SectionHeaderProps {
   pill?: string;
@@ -40,7 +41,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           dark ? "text-white" : "text-slate-900"
         )}
       >
-        {title}
+        <WordReveal text={title} />
       </h2>
       {description && (
         <p
