@@ -7,7 +7,6 @@ import { EVHomeSection } from "@/components/sections/EVHomeSection";
 import { UPSHomeSection } from "@/components/sections/UPSHomeSection";
 import { GarmentsHomeSection } from "@/components/sections/GarmentsHomeSection";
 import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection";
-import { LeadershipSection } from "@/components/sections/LeadershipSection";
 import { EnquiryCTASection } from "@/components/sections/EnquiryCTASection";
 
 export const metadata = {
@@ -27,7 +26,6 @@ export default function HomePage() {
       <UPSHomeSection />
       <GarmentsHomeSection />
       <WhyChooseUsSection />
-      <LeadershipSection />
       <EnquiryCTASection />
     </main>
   );

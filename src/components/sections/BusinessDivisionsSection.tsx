@@ -57,6 +57,21 @@ export const BusinessDivisionsSection: React.FC = () => {
     }
   };
 
+  const getCardShadowClass = (accent: DivisionAccent) => {
+    switch (accent) {
+      case "telecom":
+        return "border-cyan-300/80 shadow-[0_4px_20px_-2px_rgba(6,182,212,0.15)] hover:shadow-[0_12px_30px_-4px_rgba(6,182,212,0.3)] hover:border-cyan-500";
+      case "ev":
+        return "border-emerald-300/80 shadow-[0_4px_20px_-2px_rgba(16,185,129,0.15)] hover:shadow-[0_12px_30px_-4px_rgba(16,185,129,0.3)] hover:border-emerald-500";
+      case "ups":
+        return "border-orange-300/80 shadow-[0_4px_20px_-2px_rgba(249,115,22,0.15)] hover:shadow-[0_12px_30px_-4px_rgba(249,115,22,0.3)] hover:border-orange-500";
+      case "garments":
+        return "border-purple-300/80 shadow-[0_4px_20px_-2px_rgba(124,58,237,0.15)] hover:shadow-[0_12px_30px_-4px_rgba(124,58,237,0.3)] hover:border-purple-500";
+      default:
+        return "border-slate-200 shadow-sm hover:shadow-md";
+    }
+  };
+
   const getAccentNumberClass = (accent: DivisionAccent) => {
     switch (accent) {
       case "telecom":
@@ -99,11 +114,15 @@ export const BusinessDivisionsSection: React.FC = () => {
           align="center"
         />
 
-        {/* 4-CARD PURE WHITE BUSINESS PORTFOLIO GRID WITH MOTION SYSTEM */}
+        {/* 4-CARD PURE WHITE BUSINESS PORTFOLIO GRID WITH MATCHED BORDER COLOR SHADOWS */}
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 pt-4">
           {businessDivisions.map((division) => (
             <StaggerItem key={division.id} className="h-full">
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group h-full relative">
+              <div
+                className={`bg-white rounded-2xl border transition-all duration-300 overflow-hidden flex flex-col justify-between group h-full relative ${getCardShadowClass(
+                  division.accent
+                )}`}
+              >
                 {/* TOP ACCENT LINE DECORATION */}
                 <div className={`h-1 w-full ${getTopAccentLine(division.accent)}`} />
 

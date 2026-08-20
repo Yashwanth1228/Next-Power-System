@@ -53,7 +53,7 @@ export default function EVConversionPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <Card className="p-6 bg-[#F8FAFC] text-slate-900 border-slate-200 space-y-4 shadow-sm">
+              <Card className="p-6 bg-[#F8FAFC] text-slate-900 border-emerald-200/90 shadow-[0_4px_16px_-2px_rgba(16,185,129,0.12)] space-y-4">
                 <div className="flex items-center gap-2 text-emerald-600 text-xs font-mono font-bold">
                   <AlertCircle className="w-4 h-4" />
                   <span>Client Specifications Notice</span>
@@ -79,7 +79,7 @@ export default function EVConversionPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {evData.conceptSteps.map((step) => (
-                <Card key={step.stepNumber} className="bg-white border-slate-200 p-5 hover:border-emerald-300 shadow-sm transition-all">
+                <Card key={step.stepNumber} className="bg-white border-emerald-200/90 hover:border-emerald-400 p-5 shadow-[0_4px_16px_-2px_rgba(16,185,129,0.12)] hover:shadow-[0_8px_24px_-4px_rgba(16,185,129,0.25)] transition-all">
                   <div className="w-7 h-7 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-xs flex items-center justify-center mb-3">
                     0{step.stepNumber}
                   </div>

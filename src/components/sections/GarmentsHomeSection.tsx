@@ -50,7 +50,7 @@ export const GarmentsHomeSection: React.FC = () => {
               transition={{ duration: 0.45, delay: idx * 0.12 }}
               whileHover={{ y: -6, scale: 1.02 }}
             >
-              <Card className="bg-white border-slate-200 p-2 shadow-xs hover:border-purple-300 transition-all text-slate-900 h-full">
+              <Card className="bg-white border-purple-200/90 hover:border-purple-300 transition-all text-slate-900 shadow-[0_4px_16px_-2px_rgba(124,58,237,0.12)] hover:shadow-[0_8px_24px_-4px_rgba(124,58,237,0.25)] h-full p-2">
                 <ImagePlaceholder
                   label={item.title}
                   sublabel="Garments Media Placeholder"

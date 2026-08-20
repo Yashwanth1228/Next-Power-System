@@ -40,7 +40,7 @@ export default function GarmentsPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <Card className="p-6 bg-[#F8FAFC] text-slate-900 border-slate-200 space-y-4 shadow-sm">
+              <Card className="p-6 bg-[#F8FAFC] text-slate-900 border-purple-200/90 shadow-[0_4px_16px_-2px_rgba(124,58,237,0.12)] space-y-4">
                 <div className="flex items-center gap-2 text-purple-600 text-xs font-mono font-bold">
                   <AlertCircle className="w-4 h-4" />
                   <span>Catalog Notice</span>
@@ -66,7 +66,7 @@ export default function GarmentsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {garmentsData.items.map((item) => (
-                <Card key={item.id} className="bg-white border-slate-200 p-2 hover:border-purple-300 shadow-sm transition-all">
+                <Card key={item.id} className="bg-white border-purple-200/90 hover:border-purple-300 p-2 shadow-[0_4px_16px_-2px_rgba(124,58,237,0.12)] hover:shadow-[0_8px_24px_-4px_rgba(124,58,237,0.25)] transition-all">
                   <ImagePlaceholder
                     label={item.title}
                     sublabel="Garments Media Placeholder"

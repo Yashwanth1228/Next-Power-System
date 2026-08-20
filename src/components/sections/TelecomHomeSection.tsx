@@ -52,7 +52,7 @@ export const TelecomHomeSection: React.FC = () => {
                 transition={{ duration: 0.4, delay: idx * 0.08 }}
                 whileHover={{ y: -5, scale: 1.02 }}
               >
-                <Card className="bg-white border-slate-200 hover:border-cyan-400 transition-all text-slate-900 shadow-sm h-full">
+                <Card className="bg-white border-cyan-200/90 hover:border-cyan-400 transition-all text-slate-900 shadow-[0_4px_16px_-2px_rgba(6,182,212,0.12)] hover:shadow-[0_8px_24px_-4px_rgba(6,182,212,0.25)] h-full">
                   <CardHeader className="p-4">
                     <div className="text-xs font-mono font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 inline-block px-2 py-0.5 rounded mb-2">
                       {unit.code}
@@ -73,7 +73,7 @@ export const TelecomHomeSection: React.FC = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="p-2 rounded-xl bg-white border border-slate-200 shadow-sm"
+              className="p-2 rounded-xl bg-white border border-cyan-200/80 shadow-[0_6px_24px_-2px_rgba(6,182,212,0.14)]"
             >
               <ImagePlaceholder
                 label="PIU Panel Engineering Audit"
@@ -93,7 +93,7 @@ export const TelecomHomeSection: React.FC = () => {
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.07 }}
                   whileHover={{ scale: 1.01, x: 3 }}
-                  className="p-3 bg-white rounded-lg border border-slate-200 flex items-start gap-2.5 shadow-2xs"
+                  className="p-3 bg-white rounded-lg border border-cyan-200/70 hover:border-cyan-400 flex items-start gap-2.5 shadow-[0_3px_12px_-2px_rgba(6,182,212,0.1)] hover:shadow-[0_6px_18px_-2px_rgba(6,182,212,0.2)] transition-all"
                 >
                   <CheckCircle2 className="w-4 h-4 text-cyan-600 shrink-0 mt-0.5" />
                   <span className="text-xs font-medium text-slate-800 leading-snug">

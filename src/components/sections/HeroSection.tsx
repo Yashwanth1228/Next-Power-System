@@ -58,12 +58,12 @@ export const HeroSection: React.FC = () => {
     setCurrentIndex(idx);
   };
 
-  // Auto-rotation timer (6s)
+  // Auto-rotation timer (5s per user requirement)
   useEffect(() => {
     if (isPaused || prefersReducedMotion) return;
     const timer = setInterval(() => {
       handleNext();
-    }, 6000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [isPaused, prefersReducedMotion, handleNext]);
 
@@ -114,30 +114,25 @@ export const HeroSection: React.FC = () => {
     }
   };
 
-  // Ultra-Smooth Silky Cinematic Slide Variants
+  // Hardware-Accelerated Smooth 60FPS Slide Motion Variants
   const slideVariants = {
     enter: (dir: number) => ({
-      x: prefersReducedMotion ? 0 : dir > 0 ? 50 : -50,
+      x: prefersReducedMotion ? 0 : dir > 0 ? "35%" : "-35%",
       opacity: 0,
-      scale: prefersReducedMotion ? 1 : 1.03,
     }),
     center: {
-      x: 0,
+      x: "0%",
       opacity: 1,
-      scale: 1,
     },
     exit: (dir: number) => ({
-      x: prefersReducedMotion ? 0 : dir < 0 ? 50 : -50,
+      x: prefersReducedMotion ? 0 : dir < 0 ? "35%" : "-35%",
       opacity: 0,
-      scale: prefersReducedMotion ? 1 : 0.98,
     }),
   };
 
-  // Silky Cubic-Bezier Easing for Title & Image Synchronization
   const smoothTransition = {
-    x: { duration: 0.65, ease: [0.16, 1, 0.3, 1] as const },
-    opacity: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const },
-    scale: { duration: 0.75, ease: [0.16, 1, 0.3, 1] as const },
+    x: { duration: 0.5, ease: [0.25, 1, 0.5, 1] as const },
+    opacity: { duration: 0.4, ease: "easeInOut" as const },
   };
 
   return (
@@ -149,8 +144,8 @@ export const HeroSection: React.FC = () => {
     >
       <div className="relative w-full min-h-[620px] sm:min-h-[700px] pt-[76px] sm:pt-[88px] flex flex-col justify-between overflow-hidden group">
         
-        {/* SINGLE SYNCHRONIZED ANIMATE PRESENCE (SILKY SMOOTH IMAGE + TITLE + CONTENT) */}
-        <AnimatePresence custom={direction} mode="popLayout" initial={false}>
+        {/* HARDWARE-ACCELERATED GPU ANIMATE PRESENCE (ZERO-LAG 60FPS SLIDE & FADE) */}
+        <AnimatePresence custom={direction} mode="sync" initial={false}>
           <motion.div
             key={activeSlide.id}
             custom={direction}
@@ -159,17 +154,15 @@ export const HeroSection: React.FC = () => {
             animate="center"
             exit="exit"
             transition={smoothTransition}
+            style={{ willChange: "transform, opacity", transform: "translateZ(0)" }}
             className="absolute inset-0 z-0 w-full h-full flex flex-col justify-between"
           >
-            {/* Full-Bleed Background Image */}
+            {/* Full-Bleed High Performance Background Image */}
             <div className="absolute inset-0 z-0 w-full h-full overflow-hidden">
-              <motion.img
+              <img
                 src={activeSlide.imageUrl}
                 alt={activeSlide.imageAlt}
-                initial={{ scale: 1.05 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 6, ease: "linear" }}
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center transform-gpu"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/65 to-slate-950/25" />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/30" />
@@ -194,9 +187,9 @@ export const HeroSection: React.FC = () => {
               <div className="max-w-3xl space-y-5">
                 {/* Ultra-Smooth Silky Title */}
                 <motion.h1
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
                   className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] ${getTitleGradientClass(
                     activeSlide.accent
                   )}`}
@@ -205,9 +198,9 @@ export const HeroSection: React.FC = () => {
                 </motion.h1>
 
                 <motion.p
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.45, delay: 0.14, ease: "easeOut" }}
                   className="text-sm sm:text-lg md:text-xl text-slate-100 leading-relaxed font-normal max-w-2xl drop-shadow-md"
                 >
                   {activeSlide.description}
@@ -215,9 +208,9 @@ export const HeroSection: React.FC = () => {
 
                 {/* Feature Chips */}
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.4, delay: 0.2, ease: "easeOut" }}
                   className="flex flex-wrap gap-2.5 pt-1"
                 >
                   {activeSlide.chips.map((chip, i) => (
@@ -233,9 +226,9 @@ export const HeroSection: React.FC = () => {
 
                 {/* Primary Orange CTA Buttons */}
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.4, delay: 0.26, ease: "easeOut" }}
                   className="pt-3 flex flex-wrap items-center gap-4"
                 >
                   <Button href={activeSlide.ctaHref} variant="primary" size="lg">

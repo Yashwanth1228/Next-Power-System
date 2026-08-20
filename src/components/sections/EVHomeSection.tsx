@@ -56,7 +56,7 @@ export const EVHomeSection: React.FC = () => {
                 transition={{ duration: 0.45, delay: idx * 0.1 }}
                 whileHover={{ y: -6, scale: 1.02 }}
               >
-                <Card className="bg-white border-slate-200 hover:border-emerald-400 transition-all text-slate-900 shadow-sm h-full">
+                <Card className="bg-white border-emerald-200/90 hover:border-emerald-400 transition-all text-slate-900 shadow-[0_4px_16px_-2px_rgba(16,185,129,0.12)] hover:shadow-[0_8px_24px_-4px_rgba(16,185,129,0.25)] h-full">
                   <CardHeader className="p-5">
                     <div className="w-8 h-8 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-xs flex items-center justify-center mb-3">
                       0{step.stepNumber}
@@ -74,7 +74,7 @@ export const EVHomeSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 font-mono flex items-center gap-2.5 shadow-xs">
+        <div className="p-4 bg-white rounded-xl border border-emerald-200/80 text-xs text-slate-600 font-mono flex items-center gap-2.5 shadow-[0_3px_12px_-2px_rgba(16,185,129,0.1)]">
           <ShieldAlert className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>Note: Technical specifications, range per charge, battery capacity, and pricing details are pending client confirmation.</span>
         </div>

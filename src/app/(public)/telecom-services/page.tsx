@@ -44,7 +44,7 @@ export default function TelecomServicesPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {piuUnitsData.map((unit) => (
-                <Card key={unit.id} className="bg-[#F8FAFC] border-slate-200 hover:border-cyan-300 shadow-sm transition-all">
+                <Card key={unit.id} className="bg-[#F8FAFC] border-cyan-200/90 hover:border-cyan-400 shadow-[0_4px_16px_-2px_rgba(6,182,212,0.12)] hover:shadow-[0_8px_24px_-4px_rgba(6,182,212,0.25)] transition-all">
                   <CardHeader className="p-6">
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span className="text-xs font-mono font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2.5 py-1 rounded">
@@ -82,7 +82,7 @@ export default function TelecomServicesPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {telecomServicesList.map((service) => (
-                <Card key={service.id} className="bg-[#F8FAFC] border-slate-200 shadow-sm">
+                <Card key={service.id} className="bg-[#F8FAFC] border-cyan-200/70 hover:border-cyan-300 shadow-[0_3px_12px_-2px_rgba(6,182,212,0.1)] hover:shadow-[0_6px_18px_-2px_rgba(6,182,212,0.2)] transition-all">
                   <CardHeader className="p-6">
                     <div className="flex items-start gap-3">
                       <CheckCircle2 className="w-5 h-5 text-cyan-600 shrink-0 mt-0.5" />

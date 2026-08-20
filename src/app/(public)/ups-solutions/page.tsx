@@ -50,7 +50,7 @@ export default function UPSSolutionsPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <Card className="p-6 bg-[#F8FAFC] text-slate-900 border-slate-200 space-y-4 shadow-sm">
+              <Card className="p-6 bg-[#F8FAFC] text-slate-900 border-orange-200/90 shadow-[0_4px_16px_-2px_rgba(249,115,22,0.12)] space-y-4">
                 <div className="flex items-center gap-2 text-orange-600 text-xs font-mono">
                   <AlertCircle className="w-4 h-4" />
                   <span>Specifications Placeholder</span>
@@ -76,7 +76,7 @@ export default function UPSSolutionsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {upsData.items.map((item) => (
-                <Card key={item.id} className="bg-white border-slate-200 p-2 hover:border-orange-300 shadow-sm transition-all">
+                <Card key={item.id} className="bg-white border-orange-200/90 hover:border-orange-400 p-2 shadow-[0_4px_16px_-2px_rgba(249,115,22,0.12)] hover:shadow-[0_8px_24px_-4px_rgba(249,115,22,0.25)] transition-all">
                   <ImagePlaceholder
                     label={item.name}
                     sublabel="UPS Showcase Placeholder"

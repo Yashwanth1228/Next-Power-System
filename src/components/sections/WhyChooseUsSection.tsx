@@ -11,24 +11,28 @@ export const WhyChooseUsSection: React.FC = () => {
       title: "Technical Approach",
       description: "Structured diagnostic methods, panel audits, and component-level inspection procedures across all technical assignments.",
       accentClass: "text-cyan-600 bg-cyan-50 border-cyan-200",
+      cardShadowClass: "border-cyan-200 shadow-[0_4px_16px_-2px_rgba(6,182,212,0.14)] hover:shadow-[0_8px_24px_-4px_rgba(6,182,212,0.25)] hover:border-cyan-400",
     },
     {
       icon: Clock,
       title: "Service Focus",
       description: "Commitment to scheduled preventive maintenance, rapid breakdown response, and minimizing operational downtime.",
       accentClass: "text-orange-600 bg-orange-50 border-orange-200",
+      cardShadowClass: "border-orange-200 shadow-[0_4px_16px_-2px_rgba(249,115,22,0.14)] hover:shadow-[0_8px_24px_-4px_rgba(249,115,22,0.25)] hover:border-orange-400",
     },
     {
       icon: Layers,
       title: "Multiple Solution Areas",
       description: "Diverse business divisions offering comprehensive capabilities across telecom PIU, electric mobility, UPS systems, and garments.",
       accentClass: "text-purple-600 bg-purple-50 border-purple-200",
+      cardShadowClass: "border-purple-200 shadow-[0_4px_16px_-2px_rgba(124,58,237,0.14)] hover:shadow-[0_8px_24px_-4px_rgba(124,58,237,0.25)] hover:border-purple-400",
     },
     {
       icon: Users,
       title: "Customer-Centric Support",
       description: "Direct engagement with client teams, operational guidance, transparent documentation, and post-service backup.",
       accentClass: "text-emerald-600 bg-emerald-50 border-emerald-200",
+      cardShadowClass: "border-emerald-200 shadow-[0_4px_16px_-2px_rgba(16,185,129,0.14)] hover:shadow-[0_8px_24px_-4px_rgba(16,185,129,0.25)] hover:border-emerald-400",
     },
   ];
 
@@ -48,7 +52,7 @@ export const WhyChooseUsSection: React.FC = () => {
             return (
               <Card
                 key={idx}
-                className="bg-white border-slate-200 text-slate-900 shadow-sm hover:border-slate-300 transition-colors"
+                className={`bg-white text-slate-900 transition-all duration-300 ${pillar.cardShadowClass}`}
               >
                 <CardHeader className="p-6">
                   <div className={`w-12 h-12 rounded-lg border flex items-center justify-center mb-4 ${pillar.accentClass}`}>
