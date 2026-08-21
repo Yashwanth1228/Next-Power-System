@@ -3,6 +3,13 @@ export interface GarmentCollectionItem {
   title: string;
   categoryPlaceholder: string;
   description: string;
+  image?: string;
+}
+
+export interface GarmentJourneyStep {
+  stepNumber: number;
+  title: string;
+  description: string;
 }
 
 export interface GarmentsOverviewData {

@@ -102,7 +102,7 @@ export const Navbar: React.FC = () => {
     <header
       className="sticky top-2 sm:top-4 z-50 w-full px-3 sm:px-6 lg:px-8 pointer-events-none transition-all duration-300"
     >
-      {/* FLOATING CURVED PILL NAVBAR CONTAINER */}
+      {/* FLOATING PILL NAVBAR CONTAINER */}
       <div
         ref={navRef}
         className={cn(
@@ -118,11 +118,11 @@ export const Navbar: React.FC = () => {
             href="/"
             onClick={closeMenus}
             className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded-full py-0.5"
-            aria-label="Next Power System Home"
+            aria-label="Next Power System Home Page"
           >
             <img
               src="/images/logo.png"
-              alt="Next Power System — Delivering Value Through Service Excellence"
+              alt="Next Power System Logo"
               className="h-10 sm:h-12 max-h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
             />
           </Link>
@@ -151,6 +151,7 @@ export const Navbar: React.FC = () => {
                       )}
                       aria-expanded={dropdownOpen}
                       aria-haspopup="true"
+                      aria-label="Solutions business divisions dropdown menu"
                     >
                       <span>{item.title}</span>
                       <ChevronDown
@@ -188,7 +189,7 @@ export const Navbar: React.FC = () => {
                                   href={child.href}
                                   onClick={closeMenus}
                                   className={cn(
-                                    "flex items-start gap-3 p-2.5 rounded-xl transition-colors group/sub",
+                                    "flex items-start gap-3 p-2.5 rounded-xl transition-colors group/sub focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
                                     isSubActive
                                       ? "bg-orange-50/80 text-orange-600 font-bold border border-orange-200/80"
                                       : "hover:bg-slate-50 text-slate-700 hover:text-slate-900"
@@ -261,7 +262,7 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-[#0F172A] hover:bg-slate-100 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 transition-colors"
+              className="p-2 text-[#0F172A] hover:bg-slate-100 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 transition-colors"
               aria-label="Toggle Navigation Menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -274,24 +275,25 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile Navigation Dropdown Card */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="lg:hidden overflow-hidden border-t border-slate-200 mt-3 pt-3 pb-4 space-y-4 bg-white rounded-3xl shadow-2xl px-4"
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="lg:hidden absolute top-full left-0 right-0 mt-2.5 z-50 bg-white rounded-2xl border border-slate-200/90 shadow-2xl p-3 space-y-2"
             >
-              <nav className="flex flex-col space-y-1">
+              <nav className="flex flex-col space-y-0.5">
                 {navigationLinks.map((item) => {
                   if (item.children) {
                     return (
-                      <div key={item.title} className="space-y-1 py-1">
+                      <div key={item.title} className="space-y-0.5">
                         <button
                           onClick={() => setMobileSolutionsOpen(!mobileSolutionsOpen)}
-                          className="w-full flex items-center justify-between px-4 py-2.5 text-base font-semibold text-[#0F172A] rounded-full hover:bg-slate-50"
+                          className="w-full flex items-center justify-between px-3.5 py-2 text-sm font-semibold text-[#0F172A] rounded-xl hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                          aria-label="Toggle mobile solutions menu"
                         >
                           <span>{item.title}</span>
                           <ChevronDown
@@ -303,7 +305,7 @@ export const Navbar: React.FC = () => {
                         </button>
 
                         {mobileSolutionsOpen && (
-                          <div className="pl-3 space-y-1 border-l-2 border-slate-200 ml-3 my-1">
+                          <div className="pl-2 space-y-0.5 border-l-2 border-orange-500/40 ml-3 my-1">
                             {item.children.map((child) => {
                               const isSubActive = pathname === child.href;
                               return (
@@ -312,13 +314,13 @@ export const Navbar: React.FC = () => {
                                   href={child.href}
                                   onClick={closeMenus}
                                   className={cn(
-                                    "flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-colors",
+                                    "flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
                                     isSubActive
-                                      ? "bg-orange-50 text-orange-600 font-bold"
+                                      ? "bg-orange-50 text-orange-600 font-bold border border-orange-200/80"
                                       : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
                                   )}
                                 >
-                                  <div className={cn("p-1.5 rounded-md border shrink-0", getIconBgClass(child.iconName))}>
+                                  <div className={cn("p-1 rounded-md border shrink-0", getIconBgClass(child.iconName))}>
                                     {getIcon(child.iconName)}
                                   </div>
                                   <span>{child.title}</span>
@@ -338,16 +340,13 @@ export const Navbar: React.FC = () => {
                       href={item.href}
                       onClick={closeMenus}
                       className={cn(
-                        "px-4 py-2.5 text-base font-medium rounded-full transition-colors flex items-center justify-between",
+                        "px-3.5 py-2 text-sm font-medium rounded-xl transition-colors flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
                         isActive
-                          ? "bg-orange-50 text-orange-600 font-bold"
+                          ? "bg-orange-50 text-orange-600 font-bold border border-orange-200/80"
                           : "text-[#0F172A] hover:bg-slate-50 hover:text-orange-600"
                       )}
                     >
                       <span>{item.title}</span>
-                      {isActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-orange-600" />
-                      )}
                     </Link>
                   );
                 })}
@@ -358,8 +357,8 @@ export const Navbar: React.FC = () => {
                   href="/contact"
                   onClick={closeMenus}
                   variant="primary"
-                  size="lg"
-                  className="w-full justify-center rounded-full font-semibold shadow-md"
+                  size="md"
+                  className="w-full justify-center rounded-xl font-semibold shadow-md py-2.5"
                 >
                   Get in Touch
                 </Button>

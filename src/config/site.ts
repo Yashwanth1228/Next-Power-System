@@ -1,0 +1,51 @@
+import { companyData } from "@/data/companyData";
+
+export const siteConfig = {
+  name: companyData.name,
+  legalOwner: companyData.owner.name,
+  ownerTitle: companyData.owner.title,
+  tagline: companyData.tagline,
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://nextpowersystem.com",
+  defaultTitle: "Next Power System — Telecom, EV Conversion, UPS & Tailored Garments",
+  titleTemplate: "%s | Next Power System",
+  defaultDescription:
+    "Next Power System (Proprietor: Dhanraj R.N.) provides telecom PIU panel engineering, petrol-to-electric scooter conversions, custom UPS power manufacturing, and tailored garments.",
+  keywords: [
+    "Next Power System",
+    "Dhanraj R.N.",
+    "Telecom PIU Services",
+    "PMU Power Management Unit",
+    "PU Power Unit",
+    "PSU Power Sharing Unit",
+    "ACPDB AC Power Distribution Board",
+    "IPU Interface Power Unit",
+    "EV Scooter Conversion",
+    "Electric Scooter Retrofit",
+    "UPS Manufacturing",
+    "Tailored Garments",
+  ],
+  authors: [{ name: "Next Power System", url: process.env.NEXT_PUBLIC_SITE_URL || "https://nextpowersystem.com" }],
+  creator: "Next Power System",
+  publisher: "Next Power System",
+  defaultOgImage: "/images/hero-telecom.jpg",
+  logo: "/images/logo.png",
+  favicon: "/favicon.ico",
+  appleTouchIcon: "/apple-icon.png",
+  locale: "en_US",
+  contact: {
+    email: companyData.contactPlaceholder.email,
+    phone: companyData.contactPlaceholder.phone,
+    address: companyData.contactPlaceholder.address,
+    workingHours: companyData.contactPlaceholder.workingHours,
+  },
+  social: {
+    linkedin: "https://linkedin.com",
+    facebook: "https://facebook.com",
+  },
+  divisions: [
+    { slug: "telecom-services", title: "Telecom Services", path: "/telecom-services" },
+    { slug: "ev-conversion", title: "EV Scooter Conversion", path: "/ev-conversion" },
+    { slug: "ups-solutions", title: "UPS Solutions", path: "/ups-solutions" },
+    { slug: "garments", title: "Tailored Garments", path: "/garments" },
+  ],
+};

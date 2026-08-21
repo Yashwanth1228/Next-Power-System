@@ -29,9 +29,6 @@ export const PageHero: React.FC<PageHeroProps> = ({
         className
       )}
     >
-      {/* Background ambient radial light */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-gradient-to-br from-cyan-500/5 via-orange-500/5 to-purple-500/5 rounded-full blur-3xl pointer-events-none" />
-
       <Container size="xl" className="relative z-10 space-y-4">
         <Breadcrumbs items={breadcrumbs} className="mb-2" />
 

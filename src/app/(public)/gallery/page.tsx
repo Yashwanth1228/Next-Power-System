@@ -5,23 +5,23 @@ import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { EnquiryCTASection } from "@/components/sections/EnquiryCTASection";
 
 export const metadata = {
-  title: "Media Gallery | Next Power System",
+  title: "Next Power System | Media Gallery",
   description:
-    "Interactive visual gallery showcasing media items across telecom PIU panel services, EV conversion, UPS systems, and garments.",
+    "A visual look at Next Power System's telecom services, EV conversion, UPS solutions, tailored garments, and corporate activities.",
 };
 
 export default function GalleryPage() {
   return (
     <>
       <PageHero
-        pill="Media & Documentation"
+        pill="OUR GALLERY"
         pillVariant="cyan"
-        title="Project & Operations Media Gallery"
-        description="Explore visual media placeholders categorized across our four core business divisions."
+        title="Inside Next Power System"
+        description="Explore visual media across our four core business divisions: Telecom Services, EV Scooter Conversion, UPS Solutions, and Tailored Garments."
         breadcrumbs={[{ label: "Gallery" }]}
       />
 
-      <section className="py-16 sm:py-20 bg-white text-slate-900 border-b border-slate-200/90">
+      <section className="py-16 sm:py-24 bg-white text-slate-900 border-b border-slate-200/90">
         <Container size="xl">
           <GalleryGrid />
         </Container>
