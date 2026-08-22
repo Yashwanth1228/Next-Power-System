@@ -6,7 +6,7 @@ import { AdminFormField } from "@/components/admin/AdminFormField";
 import { AdminInput } from "@/components/admin/AdminInput";
 import { AdminSaveBar } from "@/components/admin/AdminSaveBar";
 import { SiteSettingsCMS } from "@/lib/cms/cmsTypes";
-import { Globe, AlertCircle, Building2, Phone, Share2 } from "lucide-react";
+import { Globe, AlertCircle, Building2, Phone, Share2, MapPin } from "lucide-react";
 
 export default function AdminSiteSettingsPage() {
   const [formData, setFormData] = useState<SiteSettingsCMS | null>(null);
@@ -38,6 +38,20 @@ export default function AdminSiteSettingsPage() {
 
   const handleSave = async () => {
     if (!formData) return;
+
+    // Validate Google Maps URLs if provided
+    const mapsUrl = formData.contact.googleMapsUrl?.trim();
+    if (mapsUrl && !mapsUrl.startsWith("https://")) {
+      setSaveError("Please enter a valid Google Maps URL starting with https://");
+      return;
+    }
+
+    const embedUrl = formData.contact.googleMapsEmbedUrl?.trim();
+    if (embedUrl && !embedUrl.startsWith("https://")) {
+      setSaveError("Please enter a valid Google Maps Embed URL starting with https://");
+      return;
+    }
+
     setSaving(true);
     setSaveError("");
     setSaveSuccess(false);
@@ -86,7 +100,7 @@ export default function AdminSiteSettingsPage() {
     <div className="space-y-8 pb-20">
       <AdminPageHeader
         title="Site Information & Contact Settings"
-        description="Manage corporate entity information, owner identity, contact placeholders, and social media references."
+        description="Manage corporate entity information, owner identity, contact placeholders, Google Maps location, and social media references."
         badgeText="PHASE 2 CMS"
         badgeVariant="orange"
         icon={Globe}
@@ -239,7 +253,49 @@ export default function AdminSiteSettingsPage() {
         </div>
       </div>
 
-      {/* SECTION 3: SOCIAL MEDIA */}
+      {/* SECTION 3: GOOGLE MAPS LOCATION MANAGEMENT */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
+        <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+          <MapPin className="w-5 h-5 text-orange-600" />
+          <h3 className="text-lg font-extrabold text-[#0F172A]">Google Maps Location</h3>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4">
+          <AdminFormField
+            label="Google Maps Location"
+            helperText="Paste the Google Maps share link for the company's location (opens when clicking Get Directions)."
+          >
+            <AdminInput
+              value={formData.contact.googleMapsUrl || ""}
+              placeholder="Paste Google Maps location link (e.g. https://maps.google.com/...)"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  contact: { ...formData.contact, googleMapsUrl: e.target.value },
+                })
+              }
+            />
+          </AdminFormField>
+
+          <AdminFormField
+            label="Google Maps Embed URL (Optional)"
+            helperText="Paste the Google Maps iframe embed src URL if available for interactive map display."
+          >
+            <AdminInput
+              value={formData.contact.googleMapsEmbedUrl || ""}
+              placeholder="https://www.google.com/maps/embed?pb=..."
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  contact: { ...formData.contact, googleMapsEmbedUrl: e.target.value },
+                })
+              }
+            />
+          </AdminFormField>
+        </div>
+      </div>
+
+      {/* SECTION 4: SOCIAL MEDIA */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <Share2 className="w-5 h-5 text-orange-600" />

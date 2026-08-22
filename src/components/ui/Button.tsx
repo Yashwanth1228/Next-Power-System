@@ -6,6 +6,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "outline" | "ghost" | "light";
   size?: "sm" | "md" | "lg";
   href?: string;
+  target?: string;
+  rel?: string;
   className?: string;
   children: React.ReactNode;
 }
@@ -14,6 +16,8 @@ export const Button: React.FC<ButtonProps> = ({
   variant = "primary",
   size = "md",
   href,
+  target,
+  rel,
   className,
   children,
   ...props
@@ -44,7 +48,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   if (href) {
     return (
-      <Link href={href} className={combinedClasses}>
+      <Link href={href} target={target} rel={rel} className={combinedClasses}>
         {children}
       </Link>
     );

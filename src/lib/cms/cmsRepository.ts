@@ -223,6 +223,8 @@ const defaultSiteSettingsCMS: SiteSettingsCMS = {
     address: companyData.contactPlaceholder.address,
     workingHours: companyData.contactPlaceholder.workingHours,
     isUnconfirmedNotice: true,
+    googleMapsUrl: "",
+    googleMapsEmbedUrl: "",
   },
   social: {
     linkedin: "https://linkedin.com",

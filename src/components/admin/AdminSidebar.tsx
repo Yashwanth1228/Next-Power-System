@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Compass,
   Globe,
+  Phone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AdminNavGroup, AdminRole } from "@/types/admin";
@@ -49,6 +50,11 @@ export const adminNavGroupsData: AdminNavGroup[] = [
         title: "About Page CMS",
         href: "/admin/content/about",
         iconName: "FileText",
+      },
+      {
+        title: "Contact Page CMS",
+        href: "/admin/content/contact",
+        iconName: "Phone",
       },
       {
         title: "Business Divisions",
@@ -162,6 +168,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         return <LayoutDashboard className="w-4 h-4" />;
       case "FileText":
         return <FileText className="w-4 h-4" />;
+      case "Phone":
+        return <Phone className="w-4 h-4" />;
       case "Layers":
         return <Layers className="w-4 h-4" />;
       case "Wrench":
@@ -196,25 +204,23 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   const SidebarContent = (
     <div className="h-full flex flex-col justify-between bg-white border-r border-slate-200 w-64 select-none">
       <div>
-        {/* Admin Brand Header */}
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+        {/* Admin Brand Header — Clean Logo matching User Navbar */}
+        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
           <Link
             href="/admin/dashboard"
             onClick={onCloseMobile}
-            className="flex items-center gap-3 group"
+            className="flex items-center gap-2.5 group"
           >
-            <div className="p-1.5 bg-slate-900 rounded-xl">
-              <img
-                src="/images/logo.png"
-                alt="Next Power System"
-                className="h-7 w-auto object-contain brightness-200"
-              />
-            </div>
+            <img
+              src="/images/logo.png"
+              alt="Next Power System Logo"
+              className="h-9 max-h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+            />
             <div>
-              <div className="text-xs font-mono font-bold uppercase tracking-wider text-orange-600">
+              <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-orange-600">
                 ADMIN CMS
               </div>
-              <div className="text-xs font-semibold text-[#0F172A]">
+              <div className="text-xs font-bold text-[#0F172A]">
                 Next Power System
               </div>
             </div>

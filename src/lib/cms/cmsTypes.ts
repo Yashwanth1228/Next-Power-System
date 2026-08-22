@@ -148,6 +148,8 @@ export interface SiteSettingsCMS {
     address: string;
     workingHours: string;
     isUnconfirmedNotice: boolean;
+    googleMapsUrl?: string;
+    googleMapsEmbedUrl?: string;
   };
   social: {
     linkedin: string;

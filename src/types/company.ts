@@ -10,6 +10,8 @@ export interface CompanyInfo {
     phone: string;
     address: string;
     workingHours: string;
+    googleMapsUrl?: string;
+    googleMapsEmbedUrl?: string;
   };
   socialPlaceholders: {
     platform: string;
