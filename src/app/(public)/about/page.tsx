@@ -164,16 +164,6 @@ export default function AboutPage() {
                     </span>
                   </div>
                 </div>
-
-                <div className="p-4 bg-[#F8FAFC] rounded-xl border border-slate-200/90 text-xs text-slate-600 font-mono leading-relaxed space-y-1.5 shadow-2xs">
-                  <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
-                    <ShieldCheck className="w-4 h-4 text-orange-600" />
-                    <span>CMS Leadership Record Notice</span>
-                  </div>
-                  <p>
-                    Detailed background information, milestone dates, and official credentials for {companyData.owner.name} will be updated upon official client documentation.
-                  </p>
-                </div>
               </div>
             </div>
           </SectionReveal>
@@ -283,9 +273,6 @@ export default function AboutPage() {
                 <CardDescription className="text-sm text-[#475569] mt-3 leading-relaxed">
                   To deliver technical services and reliable product solutions centered on customer satisfaction, timely execution, and long-term operational support across all our business pillars.
                 </CardDescription>
-                <div className="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-mono text-slate-400">
-                  Client CMS Status: Confirmed Core Statement
-                </div>
               </Card>
 
               <Card className="p-7 bg-white border-purple-200/90 shadow-[0_4px_16px_-2px_rgba(124,58,237,0.12)]">
@@ -298,9 +285,6 @@ export default function AboutPage() {
                 <CardDescription className="text-sm text-[#475569] mt-3 leading-relaxed">
                   Providing specialized technical maintenance, trained field engineering support, and high-quality product offerings tailored directly to client operational requirements.
                 </CardDescription>
-                <div className="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-mono text-slate-400">
-                  Client CMS Status: Confirmed Core Statement
-                </div>
               </Card>
             </div>
           </SectionReveal>

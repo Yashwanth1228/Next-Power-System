@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
 import { ImagePlaceholder } from "@/components/common/ImagePlaceholder";
-import { UserCheck, ShieldAlert, ArrowRight } from "lucide-react";
+import { UserCheck, ArrowRight } from "lucide-react";
 
 export const AboutPreviewSection: React.FC = () => {
   return (
@@ -57,15 +57,8 @@ export const AboutPreviewSection: React.FC = () => {
                 <strong className="text-slate-900">Next Power System</strong> is headed by <strong className="text-slate-900">{companyData.owner.name}</strong>, establishing an enterprise framework designed to deliver high-availability technical services and tailored solutions across diverse industrial sectors.
               </p>
 
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 font-mono flex items-start gap-3">
-                <ShieldAlert className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-slate-900">Client Note:</strong> Detailed company background, establishment history, milestone achievements, and product specifications will be finalized upon complete client documentation.
-                </span>
-              </div>
-
               <p>
-                From telecom tower PIU panel maintenance audits to electric scooter conversions and UPS manufacturing, Next Power System places customer satisfaction, timely service execution, and engineering rigor at the center of every project.
+                From telecom tower PIU panel maintenance audits to electric scooter conversions, UPS manufacturing, and tailored garments, Next Power System places customer satisfaction, timely service execution, and engineering rigor at the center of every project.
               </p>
             </div>
 

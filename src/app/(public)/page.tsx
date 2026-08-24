@@ -1,4 +1,6 @@
 import React from "react";
+import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { BusinessDivisionsSection } from "@/components/sections/BusinessDivisionsSection";
 import { AboutPreviewSection } from "@/components/sections/AboutPreviewSection";
@@ -9,10 +11,20 @@ import { GarmentsHomeSection } from "@/components/sections/GarmentsHomeSection";
 import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection";
 import { EnquiryCTASection } from "@/components/sections/EnquiryCTASection";
 
-export const metadata = {
-  title: "Next Power System | Telecom, EV, UPS & Garments",
+export const metadata: Metadata = {
+  title: "Next Power System — Telecom, EV Conversion, UPS & Garments",
   description:
-    "Next Power System (Owner: Dhanraj R.N.) provides telecom PIU services, electric scooter conversion, UPS systems, and tailored garments.",
+    "Next Power System (Proprietor: Dhanraj R.N.) provides telecom PIU panel engineering, petrol-to-electric scooter conversions, custom UPS power manufacturing, and tailored garments.",
+  alternates: {
+    canonical: siteConfig.url,
+  },
+  openGraph: {
+    title: "Next Power System — Telecom, EV Conversion, UPS & Garments",
+    description:
+      "Integrated technical solutions across telecom PIU field engineering, clean EV conversions, UPS power system manufacturing, and custom garments.",
+    url: siteConfig.url,
+    images: [{ url: "/images/hero-telecom.jpg", width: 1200, height: 800, alt: "Next Power System" }],
+  },
 };
 
 export default function HomePage() {

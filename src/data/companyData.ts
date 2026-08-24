@@ -9,7 +9,7 @@ export const companyData: CompanyInfo = {
   },
   contactPlaceholder: {
     email: "info@nextpowersystem.com",
-    phone: "+91 (0) 80-XXXX-XXXX",
+    phone: "Contact via Direct Consultation Form",
     address: "Registered Corporate Office, Karnataka, India",
     workingHours: "Monday - Saturday: 9:00 AM - 6:00 PM IST",
   },
