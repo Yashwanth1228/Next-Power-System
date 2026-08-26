@@ -172,16 +172,16 @@ export const EnquiryDetailModal: React.FC<EnquiryDetailModalProps> = ({
 
           {/* Notes History */}
           <div className="space-y-2 max-h-40 overflow-y-auto">
-            {enquiry.internalNotes.length === 0 ? (
+            {!Array.isArray(enquiry.internalNotes) || enquiry.internalNotes.length === 0 ? (
               <div className="text-xs text-slate-400 italic">No internal notes added yet.</div>
             ) : (
-              enquiry.internalNotes.map((note) => (
-                <div key={note.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+              (enquiry.internalNotes as any[]).map((note: any) => (
+                <div key={note.id || Math.random()} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
                   <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                    <span className="font-bold text-slate-700">{note.createdBy}</span>
-                    <span>{new Date(note.createdAt).toLocaleString()}</span>
+                    <span className="font-bold text-slate-700">{note.createdBy || "System"}</span>
+                    <span>{note.createdAt ? new Date(note.createdAt).toLocaleString() : ""}</span>
                   </div>
-                  <p className="text-slate-700">{note.text}</p>
+                  <p className="text-slate-700">{note.text || note}</p>
                 </div>
               ))
             )}

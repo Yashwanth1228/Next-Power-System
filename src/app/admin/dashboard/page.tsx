@@ -105,11 +105,11 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <AdminStatCard
             title="Total Enquiries"
-            value={enquiryCounts.total}
-            description={`${enquiryCounts.newCount} new pending response`}
+            value={enquiryCounts.total || enquiryCounts.all || 0}
+            description={`${enquiryCounts.newCount || enquiryCounts.new || 0} new pending response`}
             icon={Inbox}
             accentColor="purple"
-            badgeText={enquiryCounts.newCount > 0 ? "New Inbox" : "Synced"}
+            badgeText={(enquiryCounts.newCount || enquiryCounts.new || 0) > 0 ? "New Inbox" : "Synced"}
           />
 
           <AdminStatCard

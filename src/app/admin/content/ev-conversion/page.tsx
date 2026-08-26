@@ -180,7 +180,7 @@ export default function AdminEVConversionPage() {
         </div>
 
         <div className="space-y-4">
-          {formData.processSteps.map((step, idx) => (
+          {(formData.processSteps || []).map((step: any, idx: number) => (
             <div key={step.id} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export default function AdminEVConversionPage() {
         </div>
 
         <div className="space-y-3">
-          {formData.specifications.map((spec, idx) => (
+          {(formData.specifications || []).map((spec: any, idx: number) => (
             <div key={spec.id} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
               <div className="text-xs font-bold text-[#0F172A]">{spec.label}</div>
               <AdminInput

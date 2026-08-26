@@ -94,7 +94,7 @@ export default function AdminTelecomServicesPage() {
   const filteredServices = services.filter((item) => {
     const matchesSearch =
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.shortDescription.toLowerCase().includes(searchQuery.toLowerCase());
+      (item.shortDescription || "").toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || item.status === statusFilter;
     return matchesSearch && matchesStatus;
   });

@@ -23,6 +23,8 @@ import {
   AdminUserRecord,
   ActivityLogEntry,
   AdminUserStatus,
+  FAQSectionContent,
+  FAQItem,
 } from "./cmsTypes";
 import { AdminRole } from "@/types/admin";
 import { companyData } from "@/data/companyData";
@@ -34,6 +36,7 @@ import { evOverviewData, evConceptSteps, evSpecificationsList } from "@/data/evD
 import { upsOverviewData, upsCategoryItems, upsProtectionConcepts, upsSpecificationsList } from "@/data/upsData";
 import { garmentCollectionItems } from "@/data/garmentsData";
 import { galleryItemsData } from "@/data/galleryData";
+import { defaultFAQData } from "@/data/faqData";
 
 // Initial Seeded Defaults for Phase 1 & Phase 2
 const defaultHomepageContent: HomepageContentData = {
@@ -754,10 +757,24 @@ let currentActivityLogsStore: ActivityLogEntry[] = JSON.parse(JSON.stringify(def
 
 export const ContentRepository = {
   // Phase 1 & 2 Methods
-  getHomepageContent: (): HomepageContentData => currentHomepageStore,
+  getHomepageContent: (): HomepageContentData => ({
+    ...currentHomepageStore,
+    faqSection: { ...currentFAQSectionStore, items: [...currentFAQSectionStore.items] },
+  }),
   updateHomepageContent: (data: HomepageContentData): HomepageContentData => {
-    currentHomepageStore = { ...data };
-    return currentHomepageStore;
+    const { faqSection, ...rest } = data;
+    currentHomepageStore = { ...rest };
+    if (faqSection) {
+      currentFAQSectionStore = {
+        ...currentFAQSectionStore,
+        ...faqSection,
+        items: faqSection.items ? [...faqSection.items] : currentFAQSectionStore.items,
+      };
+    }
+    return {
+      ...currentHomepageStore,
+      faqSection: { ...currentFAQSectionStore, items: [...currentFAQSectionStore.items] },
+    };
   },
 
   getAboutContent: (): AboutPageContentData => currentAboutStore,
@@ -859,7 +876,7 @@ export const ContentRepository = {
       }
     });
 
-    currentHomepageStore.hero.slides.forEach((s) => {
+    currentHomepageStore.hero.slides.forEach((s: any) => {
       if (matches(s.imageUrl)) {
         refs.push({ type: "Homepage Hero Slide", title: s.title });
       }
@@ -879,20 +896,20 @@ export const ContentRepository = {
       if (matches(s.imageRef)) refs.push({ type: "Telecom Service", title: s.name });
     });
 
-    if (matches(currentEVContentStore.overview.mainImageRef)) {
-      refs.push({ type: "EV Conversion Overview Image", title: currentEVContentStore.overview.heading });
+    if (currentEVContentStore?.overview?.mainImageRef && matches(currentEVContentStore.overview.mainImageRef)) {
+      refs.push({ type: "EV Conversion Overview Image", title: currentEVContentStore.overview.heading || "EV Overview" });
     }
 
-    if (matches(currentUPSContentStore.overview.mainImageRef)) {
-      refs.push({ type: "UPS Solutions Overview Image", title: currentUPSContentStore.overview.heading });
+    if (currentUPSContentStore?.overview?.mainImageRef && matches(currentUPSContentStore.overview.mainImageRef)) {
+      refs.push({ type: "UPS Solutions Overview Image", title: currentUPSContentStore.overview.heading || "UPS Overview" });
     }
-    currentUPSContentStore.products.forEach((p) => {
-      if (matches(p.imageRef)) refs.push({ type: "UPS Product", title: p.name });
+    (currentUPSContentStore.products || []).forEach((p: any) => {
+      if (matches(p.imageRef)) refs.push({ type: "UPS Product", title: p.name || p.title || "Product" });
     });
 
-    currentGarmentProductsStore.forEach((gp) => {
-      if (gp.images.some((img) => matches(img))) {
-        refs.push({ type: "Garments Product", title: gp.name });
+    currentGarmentProductsStore.forEach((gp: any) => {
+      if ((gp.images || []).some((img: any) => matches(img))) {
+        refs.push({ type: "Garments Product", title: gp.name || gp.title || "Garment" });
       }
     });
 
@@ -900,15 +917,19 @@ export const ContentRepository = {
       isReferenced: refs.length > 0,
       referenceCount: refs.length,
       references: refs,
+      inUse: refs.length > 0,
+      count: refs.length,
+      usageLocations: refs.map((r) => ({ component: r.type, field: "imageRef", title: r.title })),
     };
   },
 
   deleteMediaAsset: (id: string): { success: boolean; message: string } => {
     const check = ContentRepository.checkMediaReferences(id);
-    if (check.isReferenced) {
+    if (check.isReferenced || check.inUse) {
+      const refName = check.references?.[0]?.title || check.usageLocations?.[0]?.title || "Component";
       return {
         success: false,
-        message: `Cannot delete asset: Referenced in ${check.referenceCount} places (${check.references[0].type}: '${check.references[0].title}'). Please archive instead.`,
+        message: `Cannot delete asset: Referenced in ${check.referenceCount || check.count} places (${refName}). Please archive instead.`,
       };
     }
 
@@ -1244,4 +1265,50 @@ export const ContentRepository = {
     currentActivityLogsStore = [newEntry, ...currentActivityLogsStore.slice(0, 49)];
     return newEntry;
   },
+
+  getFAQSection: (): FAQSectionContent => {
+    return {
+      ...currentFAQSectionStore,
+      items: [...currentFAQSectionStore.items],
+    };
+  },
+
+  updateFAQSection: (updatedData: Partial<FAQSectionContent>): FAQSectionContent => {
+    currentFAQSectionStore = {
+      ...currentFAQSectionStore,
+      ...updatedData,
+      items: updatedData.items ? [...updatedData.items] : currentFAQSectionStore.items,
+    };
+    return { ...currentFAQSectionStore };
+  },
+
+  createFAQItem: (itemData: Omit<FAQItem, "id">): FAQItem => {
+    const newItem: FAQItem = {
+      ...itemData,
+      id: `faq-${Date.now()}`,
+    };
+    currentFAQSectionStore.items.push(newItem);
+    return newItem;
+  },
+
+  updateFAQItem: (id: string, updatedData: Partial<FAQItem>): FAQItem | null => {
+    const idx = currentFAQSectionStore.items.findIndex((p: FAQItem) => p.id === id);
+    if (idx === -1) return null;
+    currentFAQSectionStore.items[idx] = {
+      ...currentFAQSectionStore.items[idx],
+      ...updatedData,
+    };
+    return { ...currentFAQSectionStore.items[idx] };
+  },
+
+  deleteFAQItem: (id: string): boolean => {
+    const initialLen = currentFAQSectionStore.items.length;
+    currentFAQSectionStore.items = currentFAQSectionStore.items.filter((p: FAQItem) => p.id !== id);
+    return currentFAQSectionStore.items.length < initialLen;
+  },
+};
+
+let currentFAQSectionStore: FAQSectionContent = {
+  ...defaultFAQData,
+  items: [...defaultFAQData.items],
 };

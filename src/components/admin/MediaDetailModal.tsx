@@ -74,7 +74,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
     setDeleteError("");
     if (refCheck?.isReferenced) {
       setDeleteError(
-        `Cannot delete: Referenced in ${refCheck.referenceCount} places (${refCheck.references[0]?.type}: '${refCheck.references[0]?.title}'). Please archive instead.`
+        `Cannot delete: Referenced in ${refCheck.referenceCount || refCheck.count || 1} places. Please archive instead.`
       );
       return;
     }
@@ -192,9 +192,9 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
               {refCheck?.isReferenced && (
                 <div className="text-[11px] text-slate-600 space-y-0.5">
-                  {refCheck.references.map((r, i) => (
+                  {(refCheck.references || refCheck.usageLocations || []).map((r: any, i: number) => (
                     <div key={i}>
-                      • <span className="font-semibold">{r.type}:</span> {r.title}
+                      • <span className="font-semibold">{r.type || r.component || "Component"}:</span> {r.title || r.field || "Reference"}
                     </div>
                   ))}
                 </div>

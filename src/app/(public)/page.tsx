@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { ContentRepository } from "@/lib/cms/cmsRepository";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { BusinessDivisionsSection } from "@/components/sections/BusinessDivisionsSection";
 import { AboutPreviewSection } from "@/components/sections/AboutPreviewSection";
@@ -9,6 +10,7 @@ import { EVHomeSection } from "@/components/sections/EVHomeSection";
 import { UPSHomeSection } from "@/components/sections/UPSHomeSection";
 import { GarmentsHomeSection } from "@/components/sections/GarmentsHomeSection";
 import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection";
+import { FAQSection } from "@/components/sections/FAQSection";
 import { EnquiryCTASection } from "@/components/sections/EnquiryCTASection";
 
 export const metadata: Metadata = {
@@ -28,6 +30,8 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const faqSectionData = ContentRepository.getFAQSection();
+
   return (
     <main>
       <HeroSection />
@@ -38,6 +42,7 @@ export default function HomePage() {
       <UPSHomeSection />
       <GarmentsHomeSection />
       <WhyChooseUsSection />
+      <FAQSection content={faqSectionData} />
       <EnquiryCTASection />
     </main>
   );

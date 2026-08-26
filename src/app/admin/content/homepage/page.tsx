@@ -8,7 +8,10 @@ import { AdminTextarea } from "@/components/admin/AdminTextarea";
 import { AdminToggle } from "@/components/admin/AdminToggle";
 import { AdminSaveBar } from "@/components/admin/AdminSaveBar";
 import { HomepageContentData } from "@/lib/cms/cmsTypes";
-import { FileText } from "lucide-react";
+import { FAQItem, FAQCategory } from "@/types/faq";
+import { FileText, Plus, Trash2, Edit2, HelpCircle, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 export default function AdminHomepageContentPage() {
   const [formData, setFormData] = useState<HomepageContentData | null>(null);
@@ -17,7 +20,26 @@ export default function AdminHomepageContentPage() {
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [activeTab, setActiveTab] = useState<"hero" | "slides" | "about" | "pillars" | "featured" | "cta">("hero");
+  const [activeTab, setActiveTab] = useState<
+    "hero" | "slides" | "about" | "pillars" | "featured" | "cta" | "faq"
+  >("hero");
+
+  // FAQ Modal state
+  const [faqModalOpen, setFaqModalOpen] = useState(false);
+  const [editingFaqItem, setEditingFaqItem] = useState<FAQItem | null>(null);
+  const [faqForm, setFaqForm] = useState<{
+    question: string;
+    answer: string;
+    category: FAQCategory | string;
+    displayOrder: number;
+    active: boolean;
+  }>({
+    question: "",
+    answer: "",
+    category: "General",
+    displayOrder: 1,
+    active: true,
+  });
 
   useEffect(() => {
     async function fetchContent() {
@@ -76,6 +98,86 @@ export default function AdminHomepageContentPage() {
     }
   };
 
+  const handleOpenFaqModal = (item?: FAQItem) => {
+    const items = formData?.faqSection?.items || [];
+    if (item) {
+      setEditingFaqItem(item);
+      setFaqForm({
+        question: item.question,
+        answer: item.answer,
+        category: item.category,
+        displayOrder: item.displayOrder,
+        active: item.active,
+      });
+    } else {
+      setEditingFaqItem(null);
+      setFaqForm({
+        question: "",
+        answer: "",
+        category: "General",
+        displayOrder: items.length + 1,
+        active: true,
+      });
+    }
+    setFaqModalOpen(true);
+  };
+
+  const handleSaveFaqItem = () => {
+    if (!formData || !faqForm.question.trim() || !faqForm.answer.trim()) {
+      alert("Please enter both Question and Answer.");
+      return;
+    }
+
+    const currentFaq = formData.faqSection || {
+      enabled: true,
+      eyebrow: "QUESTIONS & ANSWERS",
+      title: "Frequently Asked Questions",
+      description: "",
+      ctaLabel: "",
+      ctaHref: "/contact",
+      items: [],
+    };
+
+    const currentItems = [...(currentFaq.items || [])];
+
+    if (editingFaqItem) {
+      const idx = currentItems.findIndex((i: FAQItem) => i.id === editingFaqItem.id);
+      if (idx !== -1) {
+        currentItems[idx] = { ...editingFaqItem, ...faqForm };
+      }
+    } else {
+      const newItem: FAQItem = {
+        id: `faq-${Date.now()}`,
+        ...faqForm,
+      };
+      currentItems.push(newItem);
+    }
+
+    setFormData({
+      ...formData,
+      faqSection: {
+        ...currentFaq,
+        items: currentItems,
+      },
+    });
+
+    setFaqModalOpen(false);
+  };
+
+  const handleDeleteFaqItem = (id: string) => {
+    if (!formData || !confirm("Are you sure you want to remove this FAQ item?")) return;
+    const currentFaq = formData.faqSection || { items: [] };
+    const updatedItems = (currentFaq.items || []).filter((i: FAQItem) => i.id !== id);
+
+    setFormData({
+      ...formData,
+      faqSection: {
+        ...currentFaq,
+        items: updatedItems,
+      },
+    });
+  };
+
   if (loading || !formData) {
     return (
       <div className="p-8 text-center space-y-3">
@@ -85,11 +187,13 @@ export default function AdminHomepageContentPage() {
     );
   }
 
+  const faqItems = formData.faqSection?.items || [];
+
   return (
     <div className="space-y-6 pb-20">
       <AdminPageHeader
         title="Homepage Content Management"
-        description="Edit structured text, hero carousel slides, about preview, operational pillars, and CTA sections for the main homepage."
+        description="Edit structured text, hero carousel slides, about preview, operational pillars, CTA sections, and Questions & Answers (FAQ) for the main homepage."
         badgeText="PHASE 2 CMS"
         badgeVariant="orange"
         icon={FileText}
@@ -162,6 +266,17 @@ export default function AdminHomepageContentPage() {
         >
           Homepage CTA
         </button>
+
+        <button
+          onClick={() => setActiveTab("faq")}
+          className={`px-4 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap ${
+            activeTab === "faq"
+              ? "bg-[#0F172A] text-white shadow-xs"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          Questions & Answers (FAQ)
+        </button>
       </div>
 
       {/* TAB 1: HERO SECTION */}
@@ -187,9 +302,8 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <AdminFormField label="Main Heading" required helperText="Primary hero title displayed on homepage">
-              <AdminTextarea
-                rows={2}
+            <AdminFormField label="Main Heading" required>
+              <AdminInput
                 value={formData.hero.heading}
                 onChange={(e) =>
                   setFormData({
@@ -200,7 +314,7 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <AdminFormField label="Hero Description" required helperText="Supporting summary text under hero heading">
+            <AdminFormField label="Description Paragraph" required>
               <AdminTextarea
                 rows={3}
                 value={formData.hero.description}
@@ -213,7 +327,7 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <AdminFormField label="Primary CTA Label">
                 <AdminInput
                   value={formData.hero.primaryCtaLabel}
@@ -237,25 +351,47 @@ export default function AdminHomepageContentPage() {
                   }
                 />
               </AdminFormField>
+
+              <AdminFormField label="Secondary CTA Label">
+                <AdminInput
+                  value={formData.hero.secondaryCtaLabel}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      hero: { ...formData.hero, secondaryCtaLabel: e.target.value },
+                    })
+                  }
+                />
+              </AdminFormField>
+
+              <AdminFormField label="Secondary CTA Link">
+                <AdminInput
+                  value={formData.hero.secondaryCtaHref}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      hero: { ...formData.hero, secondaryCtaHref: e.target.value },
+                    })
+                  }
+                />
+              </AdminFormField>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 2: HERO SLIDES MANAGER */}
+      {/* TAB 2: HERO CAROUSEL SLIDES */}
       {activeTab === "slides" && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-            <div className="space-y-1">
-              <h3 className="text-lg font-extrabold text-[#0F172A]">Carousel Hero Slides</h3>
-              <p className="text-xs text-slate-500 font-normal">
-                Manage titles, descriptions, and media references for each business division slide in the 5s auto-rotating carousel.
-              </p>
-            </div>
+          <div className="space-y-1 pb-4 border-b border-slate-100">
+            <h3 className="text-lg font-extrabold text-[#0F172A]">Carousel Hero Slides</h3>
+            <p className="text-xs text-slate-500 font-normal">
+              Manage titles, descriptions, and media references for each business division slide in the 5s auto-rotating carousel.
+            </p>
           </div>
 
           <div className="space-y-6">
-            {formData.hero.slides.map((slide, index) => (
+            {(formData.hero.slides || []).map((slide: any, index: number) => (
               <div key={slide.id} className="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                   <div className="flex items-center gap-2">
@@ -268,44 +404,69 @@ export default function AdminHomepageContentPage() {
                   </div>
 
                   <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-white border border-slate-200 rounded-md text-slate-600">
-                    Image Ref: {slide.imageUrl}
+                    Slide ID: {slide.id}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   <AdminFormField label="Slide Title">
                     <AdminInput
                       value={slide.title}
                       onChange={(e) => {
                         const updatedSlides = [...formData.hero.slides];
                         updatedSlides[index] = { ...slide, title: e.target.value };
-                        setFormData({ ...formData, hero: { ...formData.hero, slides: updatedSlides } });
+                        setFormData({
+                          ...formData,
+                          hero: { ...formData.hero, slides: updatedSlides },
+                        });
                       }}
                     />
                   </AdminFormField>
 
-                  <AdminFormField label="CTA Button Label">
-                    <AdminInput
-                      value={slide.ctaLabel}
-                      onChange={(e) => {
-                        const updatedSlides = [...formData.hero.slides];
-                        updatedSlides[index] = { ...slide, ctaLabel: e.target.value };
-                        setFormData({ ...formData, hero: { ...formData.hero, slides: updatedSlides } });
-                      }}
-                    />
-                  </AdminFormField>
-
-                  <AdminFormField label="Slide Description" className="md:col-span-2">
+                  <AdminFormField label="Slide Subtitle">
                     <AdminTextarea
                       rows={2}
-                      value={slide.description}
+                      value={slide.subtitle}
                       onChange={(e) => {
                         const updatedSlides = [...formData.hero.slides];
-                        updatedSlides[index] = { ...slide, description: e.target.value };
-                        setFormData({ ...formData, hero: { ...formData.hero, slides: updatedSlides } });
+                        updatedSlides[index] = { ...slide, subtitle: e.target.value };
+                        setFormData({
+                          ...formData,
+                          hero: { ...formData.hero, slides: updatedSlides },
+                        });
                       }}
                     />
                   </AdminFormField>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <AdminFormField label="Background Image URL / Asset Path">
+                      <AdminInput
+                        value={slide.imageUrl}
+                        onChange={(e) => {
+                          const updatedSlides = [...formData.hero.slides];
+                          updatedSlides[index] = { ...slide, imageUrl: e.target.value };
+                          setFormData({
+                            ...formData,
+                            hero: { ...formData.hero, slides: updatedSlides },
+                          });
+                        }}
+                      />
+                    </AdminFormField>
+
+                    <AdminFormField label="CTA Target Link">
+                      <AdminInput
+                        value={slide.ctaHref}
+                        onChange={(e) => {
+                          const updatedSlides = [...formData.hero.slides];
+                          updatedSlides[index] = { ...slide, ctaHref: e.target.value };
+                          setFormData({
+                            ...formData,
+                            hero: { ...formData.hero, slides: updatedSlides },
+                          });
+                        }}
+                      />
+                    </AdminFormField>
+                  </div>
                 </div>
               </div>
             ))}
@@ -317,9 +478,9 @@ export default function AdminHomepageContentPage() {
       {activeTab === "about" && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
           <div className="space-y-1 pb-4 border-b border-slate-100">
-            <h3 className="text-lg font-extrabold text-[#0F172A]">About & Leadership Preview Section</h3>
+            <h3 className="text-lg font-extrabold text-[#0F172A]">About & Leadership Preview</h3>
             <p className="text-xs text-slate-500 font-normal">
-              Manage the homepage spotlight for Owner Dhanraj R.N. and Next Power System corporate philosophy.
+              Manage eyebrow, heading, narrative description, owner details, and CTA for the homepage company preview section.
             </p>
           </div>
 
@@ -336,7 +497,7 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <AdminFormField label="Section Heading">
+            <AdminFormField label="Main Heading">
               <AdminInput
                 value={formData.aboutPreview.heading}
                 onChange={(e) =>
@@ -348,9 +509,9 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <AdminFormField label="Description">
+            <AdminFormField label="Summary Paragraph">
               <AdminTextarea
-                rows={3}
+                rows={4}
                 value={formData.aboutPreview.description}
                 onChange={(e) =>
                   setFormData({
@@ -361,8 +522,8 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <AdminFormField label="Owner / Proprietor Name" required helperText="Confirmed Client Owner">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <AdminFormField label="Owner / Proprietor Name">
                 <AdminInput
                   value={formData.aboutPreview.ownerName}
                   onChange={(e) =>
@@ -374,7 +535,7 @@ export default function AdminHomepageContentPage() {
                 />
               </AdminFormField>
 
-              <AdminFormField label="Owner Designation">
+              <AdminFormField label="Owner Title">
                 <AdminInput
                   value={formData.aboutPreview.ownerTitle}
                   onChange={(e) =>
@@ -385,23 +546,47 @@ export default function AdminHomepageContentPage() {
                   }
                 />
               </AdminFormField>
+
+              <AdminFormField label="Owner Photograph Image Path">
+                <AdminInput
+                  value={formData.aboutPreview.ownerImageRef}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      aboutPreview: { ...formData.aboutPreview, ownerImageRef: e.target.value },
+                    })
+                  }
+                />
+              </AdminFormField>
+
+              <AdminFormField label="CTA Button Label">
+                <AdminInput
+                  value={formData.aboutPreview.ctaLabel}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      aboutPreview: { ...formData.aboutPreview, ctaLabel: e.target.value },
+                    })
+                  }
+                />
+              </AdminFormField>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 4: OPERATIONAL PILLARS */}
+      {/* TAB 4: WHY CHOOSE US PILLARS */}
       {activeTab === "pillars" && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
           <div className="space-y-1 pb-4 border-b border-slate-100">
             <h3 className="text-lg font-extrabold text-[#0F172A]">Why Choose Us (Operational Pillars)</h3>
             <p className="text-xs text-slate-500 font-normal">
-              Manage the structural positioning cards on the homepage (Technical Approach, Service Focus, Multi-Domain, Customer Support).
+              Manage the 4 core engineering pillars displayed in the Why Choose Us section.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {formData.whyChooseUs.pillars.map((pillar, idx) => (
+            {(formData.whyChooseUs.pillars || []).map((pillar: any, idx: number) => (
               <div key={pillar.id} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="text-xs font-bold text-[#0F172A]">Pillar 0{idx + 1}</div>
@@ -464,7 +649,7 @@ export default function AdminHomepageContentPage() {
           </div>
 
           <div className="space-y-4">
-            {formData.featuredSolutions.solutions.map((item, idx) => (
+            {(formData.featuredSolutions.solutions || []).map((item: any, idx: number) => (
               <div key={item.id} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-slate-700">Card 0{idx + 1}</span>
@@ -482,7 +667,7 @@ export default function AdminHomepageContentPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <AdminFormField label="Card Title">
                     <AdminInput
                       value={item.title}
@@ -497,27 +682,12 @@ export default function AdminHomepageContentPage() {
                     />
                   </AdminFormField>
 
-                  <AdminFormField label="Target Link">
+                  <AdminFormField label="Image Reference Path">
                     <AdminInput
-                      value={item.href}
+                      value={item.imageRef}
                       onChange={(e) => {
                         const updatedList = [...formData.featuredSolutions.solutions];
-                        updatedList[idx] = { ...item, href: e.target.value };
-                        setFormData({
-                          ...formData,
-                          featuredSolutions: { ...formData.featuredSolutions, solutions: updatedList },
-                        });
-                      }}
-                    />
-                  </AdminFormField>
-
-                  <AdminFormField label="Description" className="sm:col-span-2">
-                    <AdminTextarea
-                      rows={2}
-                      value={item.description}
-                      onChange={(e) => {
-                        const updatedList = [...formData.featuredSolutions.solutions];
-                        updatedList[idx] = { ...item, description: e.target.value };
+                        updatedList[idx] = { ...item, imageRef: e.target.value };
                         setFormData({
                           ...formData,
                           featuredSolutions: { ...formData.featuredSolutions, solutions: updatedList },
@@ -526,6 +696,21 @@ export default function AdminHomepageContentPage() {
                     />
                   </AdminFormField>
                 </div>
+
+                <AdminFormField label="Card Summary">
+                  <AdminTextarea
+                    rows={2}
+                    value={item.description}
+                    onChange={(e) => {
+                      const updatedList = [...formData.featuredSolutions.solutions];
+                      updatedList[idx] = { ...item, description: e.target.value };
+                      setFormData({
+                        ...formData,
+                        featuredSolutions: { ...formData.featuredSolutions, solutions: updatedList },
+                      });
+                    }}
+                  />
+                </AdminFormField>
               </div>
             ))}
           </div>
@@ -536,14 +721,14 @@ export default function AdminHomepageContentPage() {
       {activeTab === "cta" && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
           <div className="space-y-1 pb-4 border-b border-slate-100">
-            <h3 className="text-lg font-extrabold text-[#0F172A]">Bottom Homepage CTA Section</h3>
+            <h3 className="text-lg font-extrabold text-[#0F172A]">Bottom Enquiry CTA Banner</h3>
             <p className="text-xs text-slate-500 font-normal">
-              Manage the bottom call-to-action banner text and button label.
+              Manage eyebrow, title, description, and button details for the primary bottom CTA section on the homepage.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <AdminFormField label="Eyebrow Text">
+          <div className="grid grid-cols-1 gap-5">
+            <AdminFormField label="CTA Eyebrow">
               <AdminInput
                 value={formData.ctaSection.eyebrow}
                 onChange={(e) =>
@@ -555,7 +740,7 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <AdminFormField label="Heading">
+            <AdminFormField label="Main Heading">
               <AdminInput
                 value={formData.ctaSection.heading}
                 onChange={(e) =>
@@ -567,9 +752,9 @@ export default function AdminHomepageContentPage() {
               />
             </AdminFormField>
 
-            <AdminFormField label="Description">
+            <AdminFormField label="Description Paragraph">
               <AdminTextarea
-                rows={2}
+                rows={3}
                 value={formData.ctaSection.description}
                 onChange={(e) =>
                   setFormData({
@@ -604,6 +789,257 @@ export default function AdminHomepageContentPage() {
                   }
                 />
               </AdminFormField>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 7: QUESTIONS & ANSWERS (FAQ) */}
+      {activeTab === "faq" && (
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div className="space-y-1">
+              <h3 className="text-lg font-extrabold text-[#0F172A]">Questions & Answers (FAQ) Section</h3>
+              <p className="text-xs text-slate-500 font-normal">
+                Manage section titles and accordion questions displayed on the homepage.
+              </p>
+            </div>
+
+            <AdminToggle
+              label="Enable FAQ Section"
+              checked={formData.faqSection?.enabled !== false}
+              onChange={(checked) =>
+                setFormData({
+                  ...formData,
+                  faqSection: {
+                    ...(formData.faqSection || {}),
+                    enabled: checked,
+                  },
+                })
+              }
+            />
+          </div>
+
+          {/* Section Header Controls */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-5 bg-slate-50 border border-slate-200 rounded-2xl">
+            <AdminFormField label="Eyebrow Badge Text">
+              <AdminInput
+                value={formData.faqSection?.eyebrow || "QUESTIONS & ANSWERS"}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    faqSection: {
+                      ...(formData.faqSection || {}),
+                      eyebrow: e.target.value,
+                    },
+                  })
+                }
+              />
+            </AdminFormField>
+
+            <AdminFormField label="Section Title">
+              <AdminInput
+                value={formData.faqSection?.title || "Frequently Asked Questions"}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    faqSection: {
+                      ...(formData.faqSection || {}),
+                      title: e.target.value,
+                    },
+                  })
+                }
+              />
+            </AdminFormField>
+
+            <div className="sm:col-span-2">
+              <AdminFormField label="Section Description">
+                <AdminTextarea
+                  rows={2}
+                  value={formData.faqSection?.description || ""}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      faqSection: {
+                        ...(formData.faqSection || {}),
+                        description: e.target.value,
+                      },
+                    })
+                  }
+                />
+              </AdminFormField>
+            </div>
+          </div>
+
+          {/* FAQ Accordion List Management */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-extrabold text-[#0F172A]">FAQ Accordion Questions ({faqItems.length})</h4>
+              <Button
+                type="button"
+                onClick={() => handleOpenFaqModal()}
+                variant="secondary"
+                size="sm"
+                className="inline-flex items-center gap-1.5 rounded-xl font-semibold text-xs"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add FAQ Question</span>
+              </Button>
+            </div>
+
+            {faqItems.length === 0 ? (
+              <div className="p-8 text-center bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-500 font-mono">
+                No FAQ items added yet. Click &apos;Add FAQ Question&apos; to create one.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {faqItems.map((item: FAQItem) => (
+                  <div
+                    key={item.id}
+                    className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono font-bold text-orange-600 bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded">
+                          Order #{item.displayOrder}
+                        </span>
+                        <Badge variant="outline" className="text-[10px] bg-white border-slate-200 text-slate-600">
+                          {item.category}
+                        </Badge>
+                        <Badge variant={item.active !== false ? "ev" : "outline"} className="text-[10px]">
+                          {item.active !== false ? "Active" : "Inactive"}
+                        </Badge>
+                      </div>
+
+                      <h5 className="text-xs font-bold text-[#0F172A] flex items-center gap-2 mt-1">
+                        <HelpCircle className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                        <span>{item.question}</span>
+                      </h5>
+                      <p className="text-[11px] text-slate-600 leading-relaxed pl-5">{item.answer}</p>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenFaqModal(item)}
+                        className="p-2 text-slate-600 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-colors"
+                        title="Edit Question"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFaqItem(item.id)}
+                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                        title="Delete Question"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal for Creating / Editing FAQ Item inside Homepage CMS */}
+      {faqModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-[#0F172A]">
+                {editingFaqItem ? "Edit FAQ Question" : "Add FAQ Question"}
+              </h3>
+              <button
+                onClick={() => setFaqModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              <div>
+                <label className="block font-mono font-bold text-slate-700 uppercase mb-1">
+                  Question
+                </label>
+                <input
+                  type="text"
+                  value={faqForm.question}
+                  onChange={(e) => setFaqForm({ ...faqForm, question: e.target.value })}
+                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  placeholder="e.g. What services does Next Power System provide?"
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono font-bold text-slate-700 uppercase mb-1">
+                  Answer
+                </label>
+                <textarea
+                  rows={4}
+                  value={faqForm.answer}
+                  onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })}
+                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  placeholder="Clear, factual answer matching confirmed company operations."
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-mono font-bold text-slate-700 uppercase mb-1">
+                    Category Tag
+                  </label>
+                  <select
+                    value={faqForm.category}
+                    onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value as FAQCategory })}
+                    className="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  >
+                    <option value="General">General</option>
+                    <option value="Telecom Services">Telecom Services</option>
+                    <option value="EV Conversion">EV Conversion</option>
+                    <option value="UPS Solutions">UPS Solutions</option>
+                    <option value="Tailored Garments">Tailored Garments</option>
+                    <option value="Contact & Support">Contact & Support</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-mono font-bold text-slate-700 uppercase mb-1">
+                    Display Order
+                  </label>
+                  <input
+                    type="number"
+                    value={faqForm.displayOrder}
+                    onChange={(e) => setFaqForm({ ...faqForm, displayOrder: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                <input
+                  type="checkbox"
+                  id="faqActiveCheck"
+                  checked={faqForm.active}
+                  onChange={(e) => setFaqForm({ ...faqForm, active: e.target.checked })}
+                  className="rounded text-orange-600 focus:ring-orange-500"
+                />
+                <label htmlFor="faqActiveCheck" className="font-mono text-slate-700 font-bold">
+                  Active (Visible on Homepage Accordion)
+                </label>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+              <Button onClick={() => setFaqModalOpen(false)} variant="outline" size="sm">
+                Cancel
+              </Button>
+              <Button onClick={handleSaveFaqItem} variant="primary" size="sm">
+                {editingFaqItem ? "Apply Changes" : "Add Question"}
+              </Button>
             </div>
           </div>
         </div>

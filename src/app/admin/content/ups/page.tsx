@@ -203,7 +203,7 @@ export default function AdminUPSSolutionsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4">
-            {formData.products.map((product, idx) => (
+            {(formData.products || []).map((product: any, idx: number) => (
               <div key={product.id} className="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                   <div className="flex items-center gap-3">
@@ -298,7 +298,7 @@ export default function AdminUPSSolutionsPage() {
               </button>
               <Button
                 onClick={() => {
-                  const updatedList = formData.products.map((p) => (p.id === editingProduct.id ? editingProduct : p));
+                  const updatedList = (formData.products || []).map((p: any) => (p.id === editingProduct.id ? editingProduct : p));
                   setFormData({ ...formData, products: updatedList });
                   setEditingProduct(null);
                 }}

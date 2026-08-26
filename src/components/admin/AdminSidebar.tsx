@@ -22,6 +22,7 @@ import {
   Compass,
   Globe,
   Phone,
+  CheckSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AdminNavGroup, AdminRole } from "@/types/admin";
@@ -180,6 +181,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         return <BatteryCharging className="w-4 h-4" />;
       case "Scissors":
         return <Scissors className="w-4 h-4" />;
+      case "ShieldCheck":
+        return <ShieldCheck className="w-4 h-4" />;
       case "ImageIcon":
         return <ImageIcon className="w-4 h-4" />;
       case "FolderKanban":

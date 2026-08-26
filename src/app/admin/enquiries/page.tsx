@@ -181,11 +181,11 @@ export default function AdminEnquiriesPage() {
         <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-1">
           <div className="text-xs font-mono font-semibold text-orange-600 uppercase flex items-center justify-between">
             <span>New Enquiries</span>
-            {counts.newCount > 0 && (
+            {(counts.newCount || counts.new || 0) > 0 && (
               <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
             )}
           </div>
-          <div className="text-2xl font-black text-[#0F172A]">{counts.newCount}</div>
+          <div className="text-2xl font-black text-[#0F172A]">{counts.newCount || counts.new || 0}</div>
         </div>
 
         <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-1">

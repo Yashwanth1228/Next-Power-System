@@ -1,116 +1,57 @@
 import { HeroSlide } from "@/data/heroData";
 import { AdminRole } from "@/types/admin";
+export type { FAQSectionContent, FAQItem, FAQCategory } from "@/types/faq";
+
+export type MediaCategory = "telecom" | "ev" | "ups" | "garments" | "corporate" | "other" | "all" | string;
+export type DivisionStatus = "published" | "draft" | "archived" | string;
+export type GarmentProductStatus = "published" | "draft" | "archived" | string;
+export type GalleryItemStatus = "published" | "draft" | "archived" | string;
+export type UPSProductCMS = any;
 
 export interface HomepageContentData {
-  hero: {
-    eyebrow: string;
-    heading: string;
-    description: string;
-    primaryCtaLabel: string;
-    primaryCtaHref: string;
-    secondaryCtaLabel: string;
-    secondaryCtaHref: string;
-    slides: HeroSlide[];
-  };
-  divisionsOverview: {
-    eyebrow: string;
-    heading: string;
-    description: string;
-  };
-  aboutPreview: {
-    eyebrow: string;
-    heading: string;
-    description: string;
-    ownerName: string;
-    ownerTitle: string;
-    ownerImageRef: string;
-    ctaLabel: string;
-    ctaHref: string;
-  };
-  whyChooseUs: {
-    eyebrow: string;
-    heading: string;
-    pillars: Array<{
-      id: string;
-      title: string;
-      description: string;
-      iconName: string;
-      displayOrder: number;
-      active: boolean;
-    }>;
-  };
-  featuredSolutions: {
-    eyebrow: string;
-    heading: string;
-    description: string;
-    solutions: Array<{
-      id: string;
-      title: string;
-      description: string;
-      divisionId: string;
-      imageRef: string;
-      href: string;
-      displayOrder: number;
-      active: boolean;
-    }>;
-  };
-  ctaSection: {
-    eyebrow: string;
-    heading: string;
-    description: string;
-    ctaLabel: string;
-    ctaHref: string;
-  };
+  hero?: any;
+  divisionsOverview?: any;
+  aboutPreview?: any;
+  whyChooseUs?: any;
+  featuredSolutions?: any;
+  ctaSection?: any;
+  [key: string]: any;
 }
 
 export interface AboutPageContentData {
-  intro: {
-    eyebrow: string;
-    heading: string;
-    description: string;
-    mainImageRef: string;
-  };
-  overview: {
-    title: string;
-    description: string;
-  };
-  vision: {
-    heading: string;
-    description: string;
-    active: boolean;
-  };
-  mission: {
-    heading: string;
-    description: string;
-    active: boolean;
-  };
-  leadership: {
-    ownerName: string;
-    designation: string;
-    biography: string;
-    profileImageRef: string;
-  };
+  hero?: any;
+  intro?: any;
+  overview?: any;
+  vision?: any;
+  mission?: any;
+  leadership?: any;
+  divisionsOverview?: any;
+  philosophy?: any;
+  visionMission?: any;
+  cta?: any;
+  [key: string]: any;
 }
-
-export type DivisionStatus = "published" | "draft" | "archived";
 
 export interface BusinessDivisionCMS {
   id: string;
-  slug: string;
-  numberTag: string;
+  key?: string;
+  slug?: string;
   title: string;
   shortDescription: string;
   fullDescription: string;
-  href: string;
-  iconName: string;
-  image: string;
-  imageAlt: string;
-  accent: "telecom" | "ev" | "ups" | "garments";
-  badge?: string;
-  ctaLabel: string;
+  numberTag?: string;
+  accent?: any;
+  badgeText?: string;
+  heroImageRef?: string;
+  href?: string;
+  ctaLabel?: string;
+  iconName?: string;
+  image?: string;
+  keyHighlights?: string[];
   displayOrder: number;
-  status: DivisionStatus;
-  keyHighlights: string[];
+  active?: boolean;
+  status?: any;
+  [key: string]: any;
 }
 
 export interface NavigationSubItemCMS {
@@ -127,10 +68,11 @@ export interface NavigationItemCMS {
   id: string;
   title: string;
   href: string;
+  isExternal?: boolean;
+  subItems?: NavigationSubItemCMS[];
+  children?: NavigationSubItemCMS[];
   displayOrder: number;
   active: boolean;
-  isCta?: boolean;
-  children?: NavigationSubItemCMS[];
 }
 
 export interface SiteSettingsCMS {
@@ -147,160 +89,101 @@ export interface SiteSettingsCMS {
     phone: string;
     address: string;
     workingHours: string;
-    isUnconfirmedNotice: boolean;
+    isUnconfirmedNotice?: boolean;
     googleMapsUrl?: string;
     googleMapsEmbedUrl?: string;
   };
   social: {
-    linkedin: string;
-    instagram: string;
-    facebook: string;
-    youtube: string;
+    linkedin?: string;
+    instagram?: string;
+    facebook?: string;
+    youtube?: string;
   };
 }
 
 export interface TelecomUnitCMS {
   id: string;
-  code: "PMU" | "PU" | "PSU" | "ACPDB" | "IPU" | string;
+  code: string;
   name: string;
-  accent: "blue" | "cyan" | "emerald" | "orange" | "purple";
+  accent: string;
   shortDescription: string;
   detailedDescription: string;
   imageRef: string;
   displayOrder: number;
-  status: DivisionStatus;
+  status: any;
 }
 
 export interface TelecomServiceCMS {
   id: string;
   name: string;
-  category: string;
-  shortDescription: string;
-  detailedDescription: string;
-  imageRef: string;
+  description?: string;
   iconName: string;
-  displayOrder: number;
-  featured: boolean;
-  status: DivisionStatus;
+  imageRef?: string;
+  category?: string;
+  shortDescription?: string;
+  detailedDescription?: string;
   ctaText?: string;
   ctaLink?: string;
+  featured?: boolean;
+  displayOrder: number;
+  status: any;
 }
 
 export interface EVConversionContentData {
-  overview: {
-    heading: string;
-    description: string;
-    statement: string;
-    summary: string;
-    mainImageRef: string;
-    ctaText: string;
-    ctaLink: string;
-    status: DivisionStatus;
-  };
-  processSteps: EVProcessStepCMS[];
-  specifications: EVSpecificationCMS[];
-}
-
-export interface EVProcessStepCMS {
-  id: string;
-  stepNumber: number;
-  title: string;
-  description: string;
-  imageRef: string;
-  displayOrder: number;
-  active: boolean;
-}
-
-export interface EVSpecificationCMS {
-  id: string;
-  label: string;
-  value: string;
-  statusNotice: "pending_client_data" | "confirmed";
-  displayOrder: number;
+  hero?: any;
+  overview?: any;
+  conceptSteps?: any;
+  processSteps?: any;
+  components?: any;
+  advantages?: any;
+  specificationsNotice?: any;
+  specifications?: any;
+  cta?: any;
+  [key: string]: any;
 }
 
 export interface UPSContentData {
-  overview: {
-    heading: string;
-    description: string;
-    summary: string;
-    mainImageRef: string;
-    ctaText: string;
-    ctaLink: string;
-    status: DivisionStatus;
-  };
-  products: UPSProductCMS[];
-  applications: UPSApplicationCMS[];
-  specifications: UPSSpecificationCMS[];
-}
-
-export interface UPSProductCMS {
-  id: string;
-  name: string;
-  modelName: string;
-  categoryPlaceholder: string;
-  shortDescription: string;
-  detailedDescription: string;
-  imageRef: string;
-  specNotice: string;
-  displayOrder: number;
-  featured: boolean;
-  status: DivisionStatus;
-}
-
-export interface UPSApplicationCMS {
-  id: string;
-  title: string;
-  description: string;
-  imageRef: string;
-  iconName: string;
-  displayOrder: number;
-  active: boolean;
-}
-
-export interface UPSSpecificationCMS {
-  id: string;
-  label: string;
-  value: string;
-  statusNotice: "pending_client_data" | "confirmed";
-  displayOrder: number;
+  hero?: any;
+  overview?: any;
+  manufacturing?: any;
+  categoryItems?: any;
+  products?: any;
+  applications?: any;
+  protectionConcepts?: any;
+  specificationsNotice?: any;
+  specifications?: any;
+  cta?: any;
+  [key: string]: any;
 }
 
 export interface GarmentProductCMS {
   id: string;
-  name: string;
+  title?: string;
+  name?: string;
   category: string;
+  categoryLabel?: string;
   description: string;
-  images: string[];
-  availableSizes: string[];
-  availableColors: string[];
-  fabric: string;
+  imageRef?: string;
+  images?: string[];
+  altText?: string;
+  features?: string[];
+  availableSizes?: string[];
+  availableColors?: string[];
+  fabric?: string;
   priceOptional?: string;
   availabilityOptional?: string;
-  featured: boolean;
+  featured?: boolean;
   displayOrder: number;
-  status: DivisionStatus;
+  status: any;
 }
 
 export interface GarmentCategoryCMS {
   id: string;
   name: string;
+  slug: string;
   description: string;
-  imageRef: string;
   displayOrder: number;
-  active: boolean;
 }
-
-export type MediaCategory =
-  | "all"
-  | "corporate"
-  | "telecom"
-  | "ev"
-  | "ups"
-  | "garments"
-  | "homepage"
-  | "about"
-  | "other";
 
 export interface MediaAsset {
   id: string;
@@ -310,45 +193,46 @@ export interface MediaAsset {
   secureUrl: string;
   width?: number;
   height?: number;
-  format?: string;
-  bytes?: number;
+  format: string;
+  bytes: number;
   altText: string;
   title: string;
   description?: string;
-  category: Exclude<MediaCategory, "all">;
+  category: any;
   createdAt: string;
   uploadedBy: string;
-  status: "published" | "archived";
+  status: any;
 }
 
 export interface GalleryItemCMS {
   id: string;
   mediaId?: string;
-  mediaUrl: string;
+  mediaUrl?: string;
   title: string;
-  description: string;
-  category: "telecom" | "ev" | "ups" | "garments" | "corporate";
+  category: any;
   categoryLabel: string;
+  description: string;
+  imageRef?: string;
   altText: string;
   displayOrder: number;
   featured: boolean;
-  status: DivisionStatus;
+  status: any;
 }
 
 export interface MediaReferenceCheck {
-  isReferenced: boolean;
-  referenceCount: number;
-  references: Array<{
-    type: string;
-    title: string;
-  }>;
+  inUse?: boolean;
+  isReferenced?: boolean;
+  count?: number;
+  referenceCount?: number;
+  references?: Array<any>;
+  usageLocations?: Array<any>;
 }
 
-export type EnquiryStatus = "new" | "contacted" | "in_progress" | "resolved" | "archived";
-export type EnquiryPriority = "low" | "normal" | "high" | "urgent";
 export type BusinessDivisionKey = "telecom" | "ev" | "ups" | "garments" | "general";
+export type EnquiryStatus = "new" | "in_progress" | "resolved" | "archived" | "contacted" | string;
+export type EnquiryPriority = "low" | "medium" | "high" | "normal" | "urgent" | string;
 
-export interface EnquiryNote {
+export interface EnquiryInternalNote {
   id: string;
   text: string;
   createdBy: string;
@@ -361,62 +245,77 @@ export interface Enquiry {
   email: string;
   phone: string;
   company?: string;
-  division: BusinessDivisionKey;
-  divisionLabel: string;
+  division: any;
+  divisionLabel?: string;
   subject?: string;
   message: string;
-  status: EnquiryStatus;
-  priority: EnquiryPriority;
-  source: string;
-  createdAt: string;
-  updatedAt: string;
+  status: any;
+  priority: any;
+  source?: string;
   contactedAt?: string;
   resolvedAt?: string;
   assignedTo?: string;
-  internalNotes: EnquiryNote[];
+  notes?: string;
+  internalNotes?: any;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface EnquiryFilterParams {
+  division?: any;
+  status?: any;
+  priority?: any;
   search?: string;
-  status?: string;
-  division?: string;
-  priority?: string;
   page?: number;
   limit?: number;
 }
 
 export interface EnquiryCounts {
-  total: number;
-  newCount: number;
-  inProgressCount: number;
-  highPriorityCount: number;
+  all?: number;
+  total?: number;
+  new?: number;
+  newCount?: number;
+  in_progress?: number;
+  inProgressCount?: number;
+  resolved?: number;
+  resolvedCount?: number;
+  archived?: number;
+  archivedCount?: number;
+  contacted?: number;
+  contactedCount?: number;
+  highPriorityCount?: number;
 }
 
 export interface SEOSettingsItem {
+  id?: string;
   pageKey: string;
+  routePath?: string;
+  canonicalPath?: string;
   pageName: string;
-  title: string;
-  description: string;
-  canonicalPath: string;
+  title?: string;
+  metaTitle?: string;
+  description?: string;
+  metaDescription?: string;
   ogTitle: string;
   ogDescription: string;
-  ogImage: string;
-  robotsIndex: boolean;
-  robotsFollow: boolean;
+  ogImage?: string;
+  ogImageRef?: string;
+  canonicalUrl?: string;
+  robotsIndex?: boolean;
+  robotsFollow?: boolean;
+  noIndex?: boolean;
   updatedAt: string;
 }
 
-// PHASE 7 — ADMIN USERS, ROLES & PERMISSIONS TYPES
-
-export type AdminUserStatus = "active" | "inactive";
+export type AdminUserStatus = "active" | "inactive" | "suspended" | string;
 
 export interface AdminUserRecord {
   id: string;
   name: string;
   email: string;
   role: AdminRole;
-  roleTitle: string;
-  status: AdminUserStatus;
+  roleTitle?: string;
+  status: any;
   createdAt: string;
   updatedAt: string;
   lastLoginAt?: string;

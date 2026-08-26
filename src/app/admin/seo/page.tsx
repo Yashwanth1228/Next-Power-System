@@ -83,8 +83,8 @@ export default function AdminSEOPage() {
     );
   }
 
-  const titleLen = formData.title.length;
-  const descLen = formData.description.length;
+  const titleLen = (formData.title || formData.metaTitle || "").length;
+  const descLen = (formData.description || formData.metaDescription || "").length;
 
   const isTitleIdeal = titleLen >= 30 && titleLen <= 60;
   const isDescIdeal = descLen >= 120 && descLen <= 160;
