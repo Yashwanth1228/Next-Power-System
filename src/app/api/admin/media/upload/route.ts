@@ -108,7 +108,7 @@ export async function POST(request: Request) {
       status: "published",
     };
 
-    ContentRepository.addMediaAsset(newMediaAsset);
+    await ContentRepository.addMediaAsset(newMediaAsset);
 
     return NextResponse.json({
       success: true,

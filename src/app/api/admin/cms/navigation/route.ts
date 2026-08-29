@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const navigation = ContentRepository.getNavigation();
+  const navigation = await ContentRepository.getNavigation();
   return NextResponse.json({ success: true, data: navigation });
 }
 
@@ -16,7 +17,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const updated = ContentRepository.updateNavigation(body);
+    const updated = await ContentRepository.updateNavigation(body);
+    revalidatePath("/", "layout");
     return NextResponse.json({
       success: true,
       message: "Navigation items updated successfully.",

@@ -21,6 +21,6 @@ export async function GET() {
     return NextResponse.json({ success: false, message: "Forbidden: Access restricted for your role." }, { status: 403 });
   }
 
-  const logs = ContentRepository.getActivityLogs();
+  const logs = await ContentRepository.getActivityLogs();
   return NextResponse.json({ success: true, data: logs });
 }

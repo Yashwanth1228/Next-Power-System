@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const settings = ContentRepository.getSiteSettings();
+  const settings = await ContentRepository.getSiteSettings();
   return NextResponse.json({ success: true, data: settings });
 }
 
@@ -16,7 +17,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const updated = ContentRepository.updateSiteSettings(body);
+    const updated = await ContentRepository.updateSiteSettings(body);
+    revalidatePath("/", "layout");
     return NextResponse.json({
       success: true,
       message: "Site settings updated successfully.",

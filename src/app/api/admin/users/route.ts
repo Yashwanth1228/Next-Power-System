@@ -21,7 +21,7 @@ export async function GET() {
     return NextResponse.json({ success: false, message: "Forbidden: Access restricted for your role." }, { status: 403 });
   }
 
-  const users = ContentRepository.getAdminUsers();
+  const users = await ContentRepository.getAdminUsers();
   return NextResponse.json({ success: true, data: users });
 }
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: false, message: "Name, email, and role are required." }, { status: 400 });
       }
 
-      const result = ContentRepository.createAdminUser({
+      const result = await ContentRepository.createAdminUser({
         name,
         email,
         role,
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: false, message: "User ID is required." }, { status: 400 });
       }
 
-      const result = ContentRepository.updateAdminUser(id, { name, email, role, status }, user.id);
+      const result = await ContentRepository.updateAdminUser(id, { name, email, role, status }, user.id);
       return NextResponse.json(result, { status: result.success ? 200 : 400 });
     }
 
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: false, message: "User ID is required." }, { status: 400 });
       }
 
-      const result = ContentRepository.toggleAdminUserStatus(id, user.id);
+      const result = await ContentRepository.toggleAdminUserStatus(id, user.id);
       return NextResponse.json(result, { status: result.success ? 200 : 400 });
     }
 

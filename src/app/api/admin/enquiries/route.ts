@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const page = parseInt(searchParams.get("page") || "1", 10);
   const limit = parseInt(searchParams.get("limit") || "20", 10);
 
-  const result = ContentRepository.getEnquiries({
+  const result = await ContentRepository.getEnquiries({
     search,
     status,
     division,
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
     limit,
   });
 
-  const counts = ContentRepository.getEnquiryCounts();
+  const counts = await ContentRepository.getEnquiryCounts();
 
   return NextResponse.json({
     success: true,
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "updateStatus" && status) {
-      const updated = ContentRepository.updateEnquiryStatus(id, status);
+      const updated = await ContentRepository.updateEnquiryStatus(id, status);
       return NextResponse.json({
         success: true,
         message: `Status updated to ${status}.`,
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "updatePriority" && priority) {
-      const updated = ContentRepository.updateEnquiryPriority(id, priority);
+      const updated = await ContentRepository.updateEnquiryPriority(id, priority);
       return NextResponse.json({
         success: true,
         message: `Priority updated to ${priority}.`,
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "addNote" && noteText) {
-      const updated = ContentRepository.addEnquiryNote(id, noteText, user.name || "Admin");
+      const updated = await ContentRepository.addEnquiryNote(id, noteText, user.name || "Admin");
       return NextResponse.json({
         success: true,
         message: "Internal note added successfully.",
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "archive") {
-      const updated = ContentRepository.archiveEnquiry(id);
+      const updated = await ContentRepository.archiveEnquiry(id);
       return NextResponse.json({
         success: true,
         message: "Enquiry archived successfully.",

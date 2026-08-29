@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const divisions = ContentRepository.getDivisions();
+  const divisions = await ContentRepository.getDivisions();
   return NextResponse.json({ success: true, data: divisions });
 }
 
@@ -11,7 +12,9 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     if (Array.isArray(body)) {
-      const updatedList = ContentRepository.saveDivisionsList(body);
+      const updatedList = await ContentRepository.saveDivisionsList(body);
+      revalidatePath("/");
+      revalidatePath("/about");
       return NextResponse.json({
         success: true,
         message: "Divisions list updated successfully.",
@@ -20,7 +23,9 @@ export async function POST(request: Request) {
     }
 
     if (body && typeof body === "object" && body.id) {
-      const updatedItem = ContentRepository.updateDivision(body.id, body);
+      const updatedItem = await ContentRepository.updateDivision(body.id, body);
+      revalidatePath("/");
+      revalidatePath("/about");
       return NextResponse.json({
         success: true,
         message: `Division '${updatedItem.title}' updated successfully.`,

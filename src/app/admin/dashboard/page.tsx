@@ -19,14 +19,14 @@ export const metadata = {
   description: "Administrative dashboard for Next Power System content management.",
 };
 
-export default function AdminDashboardPage() {
-  const enquiryCounts = ContentRepository.getEnquiryCounts();
-  const galleryItems = ContentRepository.getGalleryItems();
+export default async function AdminDashboardPage() {
+  const enquiryCounts = await ContentRepository.getEnquiryCounts();
+  const galleryItems = await ContentRepository.getGalleryItems();
   const totalGalleryCount = galleryItems.length;
   const totalPublishedPages = 8;
   const totalDivisionsCount = 4;
 
-  const recentEnquiries = ContentRepository.getEnquiries({ page: 1, limit: 3 }).items;
+  const recentEnquiries = (await ContentRepository.getEnquiries({ page: 1, limit: 3 })).items;
 
   const quickActions = [
     {

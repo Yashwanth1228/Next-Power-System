@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { AUTH_COOKIE_NAME, parseSessionToken } from "@/lib/auth";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
@@ -20,11 +21,11 @@ export async function GET(request: Request) {
   const pageKey = searchParams.get("pageKey");
 
   if (pageKey) {
-    const item = ContentRepository.getSEOSettingByPageKey(pageKey);
+    const item = await ContentRepository.getSEOSettingByPageKey(pageKey);
     return NextResponse.json({ success: true, data: item });
   }
 
-  const items = ContentRepository.getSEOSettings();
+  const items = await ContentRepository.getSEOSettings();
   return NextResponse.json({ success: true, data: items });
 }
 
@@ -42,7 +43,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: "pageKey and updatedData are required." }, { status: 400 });
     }
 
-    const updated = ContentRepository.updateSEOSetting(pageKey, updatedData);
+    const updated = await ContentRepository.updateSEOSetting(pageKey, updatedData);
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       success: true,

@@ -29,8 +29,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
-  const faqSectionData = ContentRepository.getFAQSection();
+export default async function HomePage() {
+  const faqSectionData = await ContentRepository.getFAQSection();
 
   return (
     <main>

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const units = ContentRepository.getTelecomUnits();
-  const services = ContentRepository.getTelecomServices();
+  const units = await ContentRepository.getTelecomUnits();
+  const services = await ContentRepository.getTelecomServices();
   return NextResponse.json({
     success: true,
     data: { units, services },
@@ -15,19 +16,21 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     if (body && Array.isArray(body.units)) {
-      ContentRepository.saveTelecomUnits(body.units);
+      await ContentRepository.saveTelecomUnits(body.units);
     }
 
     if (body && Array.isArray(body.services)) {
-      ContentRepository.saveTelecomServices(body.services);
+      await ContentRepository.saveTelecomServices(body.services);
     }
 
+    revalidatePath("/telecom-services");
+    revalidatePath("/");
     return NextResponse.json({
       success: true,
       message: "Telecom PIU units and services updated successfully.",
       data: {
-        units: ContentRepository.getTelecomUnits(),
-        services: ContentRepository.getTelecomServices(),
+        units: await ContentRepository.getTelecomUnits(),
+        services: await ContentRepository.getTelecomServices(),
       },
     });
   } catch {

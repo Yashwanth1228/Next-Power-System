@@ -6,7 +6,7 @@ export async function GET(request: Request) {
   const category = searchParams.get("category");
   const search = searchParams.get("search");
 
-  let assets = ContentRepository.getMediaAssets();
+  let assets = await ContentRepository.getMediaAssets();
 
   if (category && category !== "all") {
     assets = assets.filter((a) => a.category === category);
@@ -31,12 +31,12 @@ export async function POST(request: Request) {
     const { action, id, updatedData } = body;
 
     if (action === "checkReferences" && id) {
-      const check = ContentRepository.checkMediaReferences(id);
+      const check = await ContentRepository.checkMediaReferences(id);
       return NextResponse.json({ success: true, data: check });
     }
 
     if (action === "update" && id && updatedData) {
-      const updated = ContentRepository.updateMediaAsset(id, updatedData);
+      const updated = await ContentRepository.updateMediaAsset(id, updatedData);
       return NextResponse.json({
         success: true,
         message: "Media metadata updated successfully.",
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "archive" && id) {
-      const archived = ContentRepository.archiveMediaAsset(id);
+      const archived = await ContentRepository.archiveMediaAsset(id);
       return NextResponse.json({
         success: true,
         message: "Media asset archived successfully.",
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "delete" && id) {
-      const deleteResult = ContentRepository.deleteMediaAsset(id);
+      const deleteResult = await ContentRepository.deleteMediaAsset(id);
       if (!deleteResult.success) {
         return NextResponse.json(
           { success: false, message: deleteResult.message },

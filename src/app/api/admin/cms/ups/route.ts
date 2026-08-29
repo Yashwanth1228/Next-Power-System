@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const data = ContentRepository.getUPSContent();
+  const data = await ContentRepository.getUPSContent();
   return NextResponse.json({ success: true, data });
 }
 
@@ -16,7 +17,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const updated = ContentRepository.updateUPSContent(body);
+    const updated = await ContentRepository.updateUPSContent(body);
+    revalidatePath("/ups-solutions");
+    revalidatePath("/");
     return NextResponse.json({
       success: true,
       message: "UPS Solutions content updated successfully.",

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const data = ContentRepository.getEVContent();
+  const data = await ContentRepository.getEVContent();
   return NextResponse.json({ success: true, data });
 }
 
@@ -16,7 +17,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const updated = ContentRepository.updateEVContent(body);
+    const updated = await ContentRepository.updateEVContent(body);
+    revalidatePath("/ev-conversion");
+    revalidatePath("/");
     return NextResponse.json({
       success: true,
       message: "EV Conversion content updated successfully.",

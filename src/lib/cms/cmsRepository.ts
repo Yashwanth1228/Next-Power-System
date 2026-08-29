@@ -27,6 +27,8 @@ import {
   FAQItem,
 } from "./cmsTypes";
 import { AdminRole } from "@/types/admin";
+import { getMongoDb, getEnquiriesCollection } from "@/lib/mongodb";
+import { hashPassword, sanitizeAdminUser } from "@/lib/auth";
 import { companyData } from "@/data/companyData";
 import { heroSlidesData } from "@/data/heroData";
 import { businessDivisions } from "@/data/divisionsData";
@@ -648,7 +650,9 @@ const defaultSEOSettings: SEOSettingsItem[] = [
   },
 ];
 
-// INITIAL SEEDED DEFAULTS FOR PHASE 7 — ADMIN USERS & RBAC
+// Initial bcrypt hash for seeded admin accounts ("Admin@NextPower2026")
+const DEFAULT_ADMIN_HASH = "$2b$10$80noiglQCZkQZGmJrSzKWuaJUR9yh7KFjVPxGbcbR2omP98oipfZK";
+
 const defaultAdminUsers: AdminUserRecord[] = [
   {
     id: "admin-dhanraj-01",
@@ -657,6 +661,7 @@ const defaultAdminUsers: AdminUserRecord[] = [
     role: "SUPER_ADMIN",
     roleTitle: "Owner & Super Admin",
     status: "active",
+    passwordHash: DEFAULT_ADMIN_HASH,
     createdAt: "2026-01-01T00:00:00Z",
     updatedAt: "2026-01-01T00:00:00Z",
     lastLoginAt: "2026-08-21T22:00:00Z",
@@ -668,6 +673,7 @@ const defaultAdminUsers: AdminUserRecord[] = [
     role: "CONTENT_MANAGER",
     roleTitle: "Website Content Editor",
     status: "active",
+    passwordHash: DEFAULT_ADMIN_HASH,
     createdAt: "2026-02-15T00:00:00Z",
     updatedAt: "2026-02-15T00:00:00Z",
     lastLoginAt: "2026-08-20T14:30:00Z",
@@ -679,6 +685,7 @@ const defaultAdminUsers: AdminUserRecord[] = [
     role: "ENQUIRY_MANAGER",
     roleTitle: "Client Enquiry Manager",
     status: "active",
+    passwordHash: DEFAULT_ADMIN_HASH,
     createdAt: "2026-03-01T00:00:00Z",
     updatedAt: "2026-03-01T00:00:00Z",
     lastLoginAt: "2026-08-21T11:15:00Z",
@@ -690,6 +697,7 @@ const defaultAdminUsers: AdminUserRecord[] = [
     role: "MEDIA_MANAGER",
     roleTitle: "Media Library Curator",
     status: "active",
+    passwordHash: DEFAULT_ADMIN_HASH,
     createdAt: "2026-03-10T00:00:00Z",
     updatedAt: "2026-03-10T00:00:00Z",
     lastLoginAt: "2026-08-19T09:45:00Z",
@@ -726,14 +734,18 @@ const defaultActivityLogs: ActivityLogEntry[] = [
   },
 ];
 
-// In-Memory Repository Storage
+const defaultFAQSectionContent: FAQSectionContent = {
+  ...defaultFAQData,
+  items: [...defaultFAQData.items],
+};
+
+// In-Memory Repository Fallback Stores
 let currentHomepageStore: HomepageContentData = JSON.parse(JSON.stringify(defaultHomepageContent));
 let currentAboutStore: AboutPageContentData = JSON.parse(JSON.stringify(defaultAboutPageContent));
 let currentDivisionsStore: BusinessDivisionCMS[] = JSON.parse(JSON.stringify(defaultDivisionsCMS));
 let currentNavigationStore: NavigationItemCMS[] = JSON.parse(JSON.stringify(defaultNavigationCMS));
 let currentSiteSettingsStore: SiteSettingsCMS = JSON.parse(JSON.stringify(defaultSiteSettingsCMS));
 
-// Phase 3 Stores
 let currentTelecomUnitsStore: TelecomUnitCMS[] = JSON.parse(JSON.stringify(defaultTelecomUnits));
 let currentTelecomServicesStore: TelecomServiceCMS[] = JSON.parse(JSON.stringify(defaultTelecomServices));
 let currentEVContentStore: EVConversionContentData = JSON.parse(JSON.stringify(defaultEVContent));
@@ -741,127 +753,378 @@ let currentUPSContentStore: UPSContentData = JSON.parse(JSON.stringify(defaultUP
 let currentGarmentProductsStore: GarmentProductCMS[] = JSON.parse(JSON.stringify(defaultGarmentProducts));
 let currentGarmentCategoriesStore: GarmentCategoryCMS[] = JSON.parse(JSON.stringify(defaultGarmentCategories));
 
-// Phase 4 Stores
 let currentMediaAssetsStore: MediaAsset[] = JSON.parse(JSON.stringify(defaultMediaAssets));
 let currentGalleryItemsStore: GalleryItemCMS[] = JSON.parse(JSON.stringify(defaultGalleryItems));
 
-// Phase 5 Store
 let currentEnquiriesStore: Enquiry[] = JSON.parse(JSON.stringify(defaultEnquiries));
-
-// Phase 6 Store
 let currentSEOSettingsStore: SEOSettingsItem[] = JSON.parse(JSON.stringify(defaultSEOSettings));
 
-// Phase 7 Store
 let currentAdminUsersStore: AdminUserRecord[] = JSON.parse(JSON.stringify(defaultAdminUsers));
 let currentActivityLogsStore: ActivityLogEntry[] = JSON.parse(JSON.stringify(defaultActivityLogs));
+let currentFAQSectionStore: FAQSectionContent = JSON.parse(JSON.stringify(defaultFAQSectionContent));
+
+// MongoDB Atlas Single-Document Collection Helper ("cms_content")
+async function getCMSDocument<T>(key: string, defaultVal: T): Promise<T> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection("cms_content");
+      const doc = await col.findOne({ key });
+      if (doc && doc.data !== undefined) {
+        return doc.data as T;
+      }
+      // Seed once into MongoDB Atlas if missing
+      await col.updateOne(
+        { key },
+        { $set: { key, data: defaultVal, updatedAt: new Date().toISOString() } },
+        { upsert: true }
+      );
+      return defaultVal;
+    }
+  } catch (err) {
+    console.error(`[CMS Repository] MongoDB get error for key '${key}':`, err);
+  }
+  return defaultVal;
+}
+
+async function saveCMSDocument<T>(key: string, data: T): Promise<T> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection("cms_content");
+      await col.updateOne(
+        { key },
+        { $set: { key, data, updatedAt: new Date().toISOString() } },
+        { upsert: true }
+      );
+      console.log(`[CMS Repository] Successfully saved key '${key}' to MongoDB Atlas.`);
+    }
+  } catch (err) {
+    console.error(`[CMS Repository] MongoDB save error for key '${key}':`, err);
+  }
+  return data;
+}
+
+async function getGalleryItemsDB(): Promise<GalleryItemCMS[]> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection<GalleryItemCMS>("cms_gallery");
+      const items = await col.find({}).sort({ displayOrder: 1 }).toArray();
+      if (items.length > 0) {
+        return items.map(({ _id, ...rest }: any) => rest as GalleryItemCMS);
+      }
+      const itemsToInsert = defaultGalleryItems.map((item) => ({ ...item }));
+      await col.insertMany(itemsToInsert as any);
+      return defaultGalleryItems;
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB getGalleryItemsDB error:", err);
+  }
+  return currentGalleryItemsStore;
+}
+
+async function saveGalleryItemsDB(items: GalleryItemCMS[]): Promise<GalleryItemCMS[]> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection("cms_gallery");
+      await col.deleteMany({});
+      if (items.length > 0) {
+        await col.insertMany(items.map((item) => ({ ...item })));
+      }
+      console.log(`[CMS] Persisted ${items.length} gallery items to MongoDB Atlas.`);
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB saveGalleryItemsDB error:", err);
+  }
+  currentGalleryItemsStore = [...items];
+  return items;
+}
+
+async function getMediaAssetsDB(): Promise<MediaAsset[]> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection<MediaAsset>("cms_media");
+      const assets = await col.find({}).sort({ createdAt: -1 }).toArray();
+      if (assets.length > 0) {
+        return assets.map(({ _id, ...rest }: any) => rest as MediaAsset);
+      }
+      const assetsToInsert = defaultMediaAssets.map((asset) => ({ ...asset }));
+      await col.insertMany(assetsToInsert as any);
+      return defaultMediaAssets;
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB getMediaAssetsDB error:", err);
+  }
+  return currentMediaAssetsStore;
+}
+
+async function saveMediaAssetDB(asset: MediaAsset): Promise<MediaAsset> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection("cms_media");
+      await col.updateOne({ id: asset.id }, { $set: { ...asset } }, { upsert: true });
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB saveMediaAssetDB error:", err);
+  }
+  currentMediaAssetsStore = [asset, ...currentMediaAssetsStore.filter((m) => m.id !== asset.id)];
+  return asset;
+}
+
+async function deleteMediaAssetDB(id: string): Promise<void> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection("cms_media");
+      await col.deleteOne({ id });
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB deleteMediaAssetDB error:", err);
+  }
+  currentMediaAssetsStore = currentMediaAssetsStore.filter((m) => m.id !== id);
+}
+
+async function getAdminUsersDBInternal(): Promise<AdminUserRecord[]> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection<AdminUserRecord>("admin_users");
+      const users = await col.find({}).toArray();
+      if (users.length > 0) {
+        return users.map(({ _id, ...rest }: any) => ({
+          ...rest,
+          passwordHash: rest.passwordHash || DEFAULT_ADMIN_HASH,
+        }) as AdminUserRecord);
+      }
+      await col.insertMany(defaultAdminUsers as any);
+      return defaultAdminUsers;
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB getAdminUsersDBInternal error:", err);
+  }
+  return currentAdminUsersStore;
+}
+
+async function saveAdminUsersDB(users: AdminUserRecord[]): Promise<AdminUserRecord[]> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection("admin_users");
+      await col.deleteMany({});
+      if (users.length > 0) {
+        await col.insertMany(users.map((u) => ({ ...u })));
+      }
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB saveAdminUsersDB error:", err);
+  }
+  currentAdminUsersStore = [...users];
+  return users;
+}
+
+async function getActivityLogsDB(): Promise<ActivityLogEntry[]> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection<ActivityLogEntry>("admin_activity");
+      const logs = await col.find({}).sort({ timestamp: -1 }).toArray();
+      if (logs.length > 0) {
+        return logs.map(({ _id, ...rest }: any) => rest as ActivityLogEntry);
+      }
+      await col.insertMany(defaultActivityLogs as any);
+      return defaultActivityLogs;
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB getActivityLogsDB error:", err);
+  }
+  return currentActivityLogsStore;
+}
+
+async function logActivityDB(entry: ActivityLogEntry): Promise<ActivityLogEntry> {
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection("admin_activity");
+      await col.insertOne({ ...entry });
+    }
+  } catch (err) {
+    console.error("[CMS] MongoDB logActivityDB error:", err);
+  }
+  currentActivityLogsStore = [entry, ...currentActivityLogsStore.slice(0, 49)];
+  return entry;
+}
 
 export const ContentRepository = {
-  // Phase 1 & 2 Methods
-  getHomepageContent: (): HomepageContentData => ({
-    ...currentHomepageStore,
-    faqSection: { ...currentFAQSectionStore, items: [...currentFAQSectionStore.items] },
-  }),
-  updateHomepageContent: (data: HomepageContentData): HomepageContentData => {
+  // Homepage Content
+  getHomepageContent: async (): Promise<HomepageContentData> => {
+    const data = await getCMSDocument<HomepageContentData>("homepage", defaultHomepageContent);
+    const faq = await getCMSDocument<FAQSectionContent>("faq", defaultFAQSectionContent);
+    currentHomepageStore = data;
+    currentFAQSectionStore = faq;
+    return { ...data, faqSection: faq };
+  },
+  updateHomepageContent: async (data: HomepageContentData): Promise<HomepageContentData> => {
     const { faqSection, ...rest } = data;
-    currentHomepageStore = { ...rest };
+    currentHomepageStore = { ...currentHomepageStore, ...rest };
+    await saveCMSDocument("homepage", currentHomepageStore);
     if (faqSection) {
-      currentFAQSectionStore = {
-        ...currentFAQSectionStore,
-        ...faqSection,
-        items: faqSection.items ? [...faqSection.items] : currentFAQSectionStore.items,
-      };
+      currentFAQSectionStore = { ...currentFAQSectionStore, ...faqSection };
+      await saveCMSDocument("faq", currentFAQSectionStore);
     }
-    return {
-      ...currentHomepageStore,
-      faqSection: { ...currentFAQSectionStore, items: [...currentFAQSectionStore.items] },
-    };
+    return { ...currentHomepageStore, faqSection: currentFAQSectionStore };
   },
 
-  getAboutContent: (): AboutPageContentData => currentAboutStore,
-  updateAboutContent: (data: AboutPageContentData): AboutPageContentData => {
+  // About Content
+  getAboutContent: async (): Promise<AboutPageContentData> => {
+    const data = await getCMSDocument<AboutPageContentData>("about", defaultAboutPageContent);
+    currentAboutStore = data;
+    return data;
+  },
+  updateAboutContent: async (data: AboutPageContentData): Promise<AboutPageContentData> => {
     currentAboutStore = { ...data };
+    await saveCMSDocument("about", currentAboutStore);
     return currentAboutStore;
   },
 
-  getDivisions: (): BusinessDivisionCMS[] => currentDivisionsStore,
-  getDivisionById: (id: string): BusinessDivisionCMS | undefined =>
-    currentDivisionsStore.find((d) => d.id === id || d.slug === id),
-  updateDivision: (id: string, updated: Partial<BusinessDivisionCMS>): BusinessDivisionCMS => {
-    currentDivisionsStore = currentDivisionsStore.map((d) =>
-      d.id === id || d.slug === id ? { ...d, ...updated } : d
-    );
-    return currentDivisionsStore.find((d) => d.id === id || d.slug === id) || (updated as BusinessDivisionCMS);
+  // Business Divisions
+  getDivisions: async (): Promise<BusinessDivisionCMS[]> => {
+    const data = await getCMSDocument<BusinessDivisionCMS[]>("divisions", defaultDivisionsCMS);
+    currentDivisionsStore = data;
+    return data;
   },
-  saveDivisionsList: (list: BusinessDivisionCMS[]): BusinessDivisionCMS[] => {
+  getDivisionById: async (id: string): Promise<BusinessDivisionCMS | undefined> => {
+    const list = await ContentRepository.getDivisions();
+    return list.find((d) => d.id === id || d.slug === id);
+  },
+  updateDivision: async (id: string, updated: Partial<BusinessDivisionCMS>): Promise<BusinessDivisionCMS> => {
+    const list = await ContentRepository.getDivisions();
+    const updatedList = list.map((d) => (d.id === id || d.slug === id ? { ...d, ...updated } : d));
+    currentDivisionsStore = updatedList;
+    await saveCMSDocument("divisions", updatedList);
+    return updatedList.find((d) => d.id === id || d.slug === id) || (updated as BusinessDivisionCMS);
+  },
+  saveDivisionsList: async (list: BusinessDivisionCMS[]): Promise<BusinessDivisionCMS[]> => {
     currentDivisionsStore = [...list];
+    await saveCMSDocument("divisions", currentDivisionsStore);
     return currentDivisionsStore;
   },
 
-  getNavigation: (): NavigationItemCMS[] => currentNavigationStore,
-  updateNavigation: (list: NavigationItemCMS[]): NavigationItemCMS[] => {
+  // Navigation Links
+  getNavigation: async (): Promise<NavigationItemCMS[]> => {
+    const data = await getCMSDocument<NavigationItemCMS[]>("navigation", defaultNavigationCMS);
+    currentNavigationStore = data;
+    return data;
+  },
+  updateNavigation: async (list: NavigationItemCMS[]): Promise<NavigationItemCMS[]> => {
     currentNavigationStore = [...list];
+    await saveCMSDocument("navigation", currentNavigationStore);
     return currentNavigationStore;
   },
 
-  getSiteSettings: (): SiteSettingsCMS => currentSiteSettingsStore,
-  updateSiteSettings: (data: SiteSettingsCMS): SiteSettingsCMS => {
+  // Site Settings
+  getSiteSettings: async (): Promise<SiteSettingsCMS> => {
+    const data = await getCMSDocument<SiteSettingsCMS>("site", defaultSiteSettingsCMS);
+    currentSiteSettingsStore = data;
+    return data;
+  },
+  updateSiteSettings: async (data: SiteSettingsCMS): Promise<SiteSettingsCMS> => {
     currentSiteSettingsStore = { ...data };
+    await saveCMSDocument("site", currentSiteSettingsStore);
     return currentSiteSettingsStore;
   },
 
-  // PHASE 3 METHODS
-  getTelecomUnits: (): TelecomUnitCMS[] => currentTelecomUnitsStore,
-  saveTelecomUnits: (units: TelecomUnitCMS[]): TelecomUnitCMS[] => {
+  // Telecom Services
+  getTelecomUnits: async (): Promise<TelecomUnitCMS[]> => {
+    const units = await getCMSDocument<TelecomUnitCMS[]>("telecom_units", defaultTelecomUnits);
+    currentTelecomUnitsStore = units;
+    return units;
+  },
+  saveTelecomUnits: async (units: TelecomUnitCMS[]): Promise<TelecomUnitCMS[]> => {
     currentTelecomUnitsStore = [...units];
+    await saveCMSDocument("telecom_units", currentTelecomUnitsStore);
     return currentTelecomUnitsStore;
   },
-  getTelecomServices: (): TelecomServiceCMS[] => currentTelecomServicesStore,
-  saveTelecomServices: (services: TelecomServiceCMS[]): TelecomServiceCMS[] => {
+  getTelecomServices: async (): Promise<TelecomServiceCMS[]> => {
+    const services = await getCMSDocument<TelecomServiceCMS[]>("telecom_services", defaultTelecomServices);
+    currentTelecomServicesStore = services;
+    return services;
+  },
+  saveTelecomServices: async (services: TelecomServiceCMS[]): Promise<TelecomServiceCMS[]> => {
     currentTelecomServicesStore = [...services];
+    await saveCMSDocument("telecom_services", currentTelecomServicesStore);
     return currentTelecomServicesStore;
   },
 
-  getEVContent: (): EVConversionContentData => currentEVContentStore,
-  updateEVContent: (data: EVConversionContentData): EVConversionContentData => {
+  // EV Conversion Content
+  getEVContent: async (): Promise<EVConversionContentData> => {
+    const data = await getCMSDocument<EVConversionContentData>("ev", defaultEVContent);
+    currentEVContentStore = data;
+    return data;
+  },
+  updateEVContent: async (data: EVConversionContentData): Promise<EVConversionContentData> => {
     currentEVContentStore = { ...data };
+    await saveCMSDocument("ev", currentEVContentStore);
     return currentEVContentStore;
   },
 
-  getUPSContent: (): UPSContentData => currentUPSContentStore,
-  updateUPSContent: (data: UPSContentData): UPSContentData => {
+  // UPS Solutions Content
+  getUPSContent: async (): Promise<UPSContentData> => {
+    const data = await getCMSDocument<UPSContentData>("ups", defaultUPSContent);
+    currentUPSContentStore = data;
+    return data;
+  },
+  updateUPSContent: async (data: UPSContentData): Promise<UPSContentData> => {
     currentUPSContentStore = { ...data };
+    await saveCMSDocument("ups", currentUPSContentStore);
     return currentUPSContentStore;
   },
 
-  getGarmentProducts: (): GarmentProductCMS[] => currentGarmentProductsStore,
-  saveGarmentProducts: (products: GarmentProductCMS[]): GarmentProductCMS[] => {
+  // Tailored Garments Content
+  getGarmentProducts: async (): Promise<GarmentProductCMS[]> => {
+    const products = await getCMSDocument<GarmentProductCMS[]>("garment_products", defaultGarmentProducts);
+    currentGarmentProductsStore = products;
+    return products;
+  },
+  saveGarmentProducts: async (products: GarmentProductCMS[]): Promise<GarmentProductCMS[]> => {
     currentGarmentProductsStore = [...products];
+    await saveCMSDocument("garment_products", currentGarmentProductsStore);
     return currentGarmentProductsStore;
   },
-  getGarmentCategories: (): GarmentCategoryCMS[] => currentGarmentCategoriesStore,
-  saveGarmentCategories: (categories: GarmentCategoryCMS[]): GarmentCategoryCMS[] => {
+  getGarmentCategories: async (): Promise<GarmentCategoryCMS[]> => {
+    const categories = await getCMSDocument<GarmentCategoryCMS[]>("garment_categories", defaultGarmentCategories);
+    currentGarmentCategoriesStore = categories;
+    return categories;
+  },
+  saveGarmentCategories: async (categories: GarmentCategoryCMS[]): Promise<GarmentCategoryCMS[]> => {
     currentGarmentCategoriesStore = [...categories];
+    await saveCMSDocument("garment_categories", currentGarmentCategoriesStore);
     return currentGarmentCategoriesStore;
   },
 
-  // PHASE 4 METHODS
-  getMediaAssets: (): MediaAsset[] => currentMediaAssetsStore,
-  getMediaById: (id: string): MediaAsset | undefined =>
-    currentMediaAssetsStore.find((m) => m.id === id),
-  addMediaAsset: (asset: MediaAsset): MediaAsset => {
-    currentMediaAssetsStore = [asset, ...currentMediaAssetsStore];
-    return asset;
+  // Media Library
+  getMediaAssets: async (): Promise<MediaAsset[]> => {
+    return getMediaAssetsDB();
   },
-  updateMediaAsset: (id: string, updated: Partial<MediaAsset>): MediaAsset => {
-    currentMediaAssetsStore = currentMediaAssetsStore.map((m) =>
-      m.id === id ? { ...m, ...updated } : m
-    );
-    return currentMediaAssetsStore.find((m) => m.id === id) || (updated as MediaAsset);
+  getMediaById: async (id: string): Promise<MediaAsset | undefined> => {
+    const assets = await getMediaAssetsDB();
+    return assets.find((m) => m.id === id);
   },
-  archiveMediaAsset: (id: string): MediaAsset => {
+  addMediaAsset: async (asset: MediaAsset): Promise<MediaAsset> => {
+    return saveMediaAssetDB(asset);
+  },
+  updateMediaAsset: async (id: string, updated: Partial<MediaAsset>): Promise<MediaAsset> => {
+    const assets = await getMediaAssetsDB();
+    const target = assets.find((m) => m.id === id);
+    const updatedAsset = { ...(target || ({} as MediaAsset)), ...updated, id };
+    return saveMediaAssetDB(updatedAsset);
+  },
+  archiveMediaAsset: async (id: string): Promise<MediaAsset> => {
     return ContentRepository.updateMediaAsset(id, { status: "archived" });
   },
-
   checkMediaReferences: (mediaIdOrUrl: string): MediaReferenceCheck => {
     const refs: Array<{ type: string; title: string }> = [];
     const target = currentMediaAssetsStore.find((m) => m.id === mediaIdOrUrl || m.url === mediaIdOrUrl);
@@ -922,8 +1185,7 @@ export const ContentRepository = {
       usageLocations: refs.map((r) => ({ component: r.type, field: "imageRef", title: r.title })),
     };
   },
-
-  deleteMediaAsset: (id: string): { success: boolean; message: string } => {
+  deleteMediaAsset: async (id: string): Promise<{ success: boolean; message: string }> => {
     const check = ContentRepository.checkMediaReferences(id);
     if (check.isReferenced || check.inUse) {
       const refName = check.references?.[0]?.title || check.usageLocations?.[0]?.title || "Component";
@@ -932,39 +1194,71 @@ export const ContentRepository = {
         message: `Cannot delete asset: Referenced in ${check.referenceCount || check.count} places (${refName}). Please archive instead.`,
       };
     }
-
-    currentMediaAssetsStore = currentMediaAssetsStore.filter((m) => m.id !== id);
+    await deleteMediaAssetDB(id);
     return { success: true, message: "Media asset deleted successfully." };
   },
 
-  getGalleryItems: (): GalleryItemCMS[] => currentGalleryItemsStore,
-  getPublishedGalleryItems: (): GalleryItemCMS[] =>
-    currentGalleryItemsStore
-      .filter((item) => item.status === "published")
-      .sort((a, b) => a.displayOrder - b.displayOrder),
-  saveGalleryItems: (items: GalleryItemCMS[]): GalleryItemCMS[] => {
-    currentGalleryItemsStore = [...items];
-    return currentGalleryItemsStore;
+  // Project Gallery
+  getGalleryItems: async (): Promise<GalleryItemCMS[]> => getGalleryItemsDB(),
+  getPublishedGalleryItems: async (): Promise<GalleryItemCMS[]> => {
+    const items = await getGalleryItemsDB();
+    return items.filter((item) => item.status === "published").sort((a, b) => a.displayOrder - b.displayOrder);
   },
+  saveGalleryItems: async (items: GalleryItemCMS[]): Promise<GalleryItemCMS[]> => saveGalleryItemsDB(items),
 
-  // PHASE 5 METHODS
-  getEnquiries: (params: EnquiryFilterParams = {}): { items: Enquiry[]; total: number; page: number; totalPages: number } => {
+  // Customer Enquiries
+  getEnquiries: async (
+    params: EnquiryFilterParams = {}
+  ): Promise<{ items: Enquiry[]; total: number; page: number; totalPages: number }> => {
     const { search, status, division, priority, page = 1, limit = 20 } = params;
 
+    try {
+      const collection = await getEnquiriesCollection();
+      if (collection) {
+        const filter: any = {};
+        if (status && status !== "all") filter.status = status;
+        if (division && division !== "all") filter.division = division;
+        if (priority && priority !== "all") filter.priority = priority;
+
+        if (search) {
+          const q = search.trim();
+          const regex = new RegExp(q, "i");
+          filter.$or = [
+            { name: regex },
+            { email: regex },
+            { phone: regex },
+            { company: regex },
+            { subject: regex },
+            { message: regex },
+          ];
+        }
+
+        const total = await collection.countDocuments(filter);
+        const totalPages = Math.ceil(total / limit) || 1;
+        const skip = (page - 1) * limit;
+
+        const docs = await collection
+          .find(filter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .toArray();
+
+        const items: Enquiry[] = docs.map((doc: any) => {
+          const { _id, ...rest } = doc;
+          return { ...rest, id: rest.id || String(_id) };
+        });
+
+        return { items, total, page, totalPages };
+      }
+    } catch (err) {
+      console.error("[CMS] MongoDB getEnquiries error, falling back to memory:", err);
+    }
+
     let filtered = [...currentEnquiriesStore];
-
-    if (status && status !== "all") {
-      filtered = filtered.filter((e) => e.status === status);
-    }
-
-    if (division && division !== "all") {
-      filtered = filtered.filter((e) => e.division === division);
-    }
-
-    if (priority && priority !== "all") {
-      filtered = filtered.filter((e) => e.priority === priority);
-    }
-
+    if (status && status !== "all") filtered = filtered.filter((e) => e.status === status);
+    if (division && division !== "all") filtered = filtered.filter((e) => e.division === division);
+    if (priority && priority !== "all") filtered = filtered.filter((e) => e.priority === priority);
     if (search) {
       const q = search.toLowerCase();
       filtered = filtered.filter(
@@ -984,17 +1278,26 @@ export const ContentRepository = {
     const startIndex = (page - 1) * limit;
     const paginatedItems = filtered.slice(startIndex, startIndex + limit);
 
-    return {
-      items: paginatedItems,
-      total,
-      page,
-      totalPages,
-    };
+    return { items: paginatedItems, total, page, totalPages };
   },
 
-  getEnquiryById: (id: string): Enquiry | undefined => currentEnquiriesStore.find((e) => e.id === id),
+  getEnquiryById: async (id: string): Promise<Enquiry | undefined> => {
+    try {
+      const collection = await getEnquiriesCollection();
+      if (collection) {
+        const doc = await collection.findOne({ id });
+        if (doc) {
+          const { _id, ...rest } = doc as any;
+          return { ...rest, id: rest.id || String(_id) };
+        }
+      }
+    } catch (err) {
+      console.error("[CMS] MongoDB getEnquiryById error:", err);
+    }
+    return currentEnquiriesStore.find((e) => e.id === id);
+  },
 
-  createEnquiry: (input: {
+  createEnquiry: async (input: {
     name: string;
     email: string;
     phone: string;
@@ -1002,7 +1305,7 @@ export const ContentRepository = {
     division: BusinessDivisionKey;
     subject?: string;
     message: string;
-  }): Enquiry => {
+  }): Promise<Enquiry> => {
     const divisionLabels: Record<BusinessDivisionKey, string> = {
       telecom: "Telecom Services",
       ev: "EV Scooter Conversion",
@@ -1030,44 +1333,58 @@ export const ContentRepository = {
     };
 
     currentEnquiriesStore = [newEnquiry, ...currentEnquiriesStore];
+
+    try {
+      const collection = await getEnquiriesCollection();
+      if (collection) {
+        await collection.insertOne({ ...newEnquiry });
+        console.log(`[CMS] Persisted new enquiry ${newEnquiry.id} to MongoDB Atlas.`);
+      }
+    } catch (err) {
+      console.error("[CMS] Failed to insert enquiry to MongoDB Atlas:", err);
+    }
+
     return newEnquiry;
   },
 
-  updateEnquiryStatus: (id: string, newStatus: EnquiryStatus): Enquiry | undefined => {
+  updateEnquiryStatus: async (id: string, newStatus: EnquiryStatus): Promise<Enquiry | undefined> => {
     const now = new Date().toISOString();
-    currentEnquiriesStore = currentEnquiriesStore.map((e) => {
-      if (e.id === id) {
-        const updated: Enquiry = {
-          ...e,
-          status: newStatus,
-          updatedAt: now,
-        };
+    const updateFields: any = { status: newStatus, updatedAt: now };
 
-        if (newStatus === "contacted" && !e.contactedAt) {
-          updated.contactedAt = now;
-        }
+    if (newStatus === "contacted") updateFields.contactedAt = now;
+    if (newStatus === "resolved") updateFields.resolvedAt = now;
 
-        if (newStatus === "resolved" && !e.resolvedAt) {
-          updated.resolvedAt = now;
-        }
+    currentEnquiriesStore = currentEnquiriesStore.map((e) => (e.id === id ? { ...e, ...updateFields } : e));
 
-        return updated;
+    try {
+      const collection = await getEnquiriesCollection();
+      if (collection) {
+        await collection.updateOne({ id }, { $set: updateFields });
       }
-      return e;
-    });
+    } catch (err) {
+      console.error("[CMS] MongoDB updateEnquiryStatus error:", err);
+    }
 
     return currentEnquiriesStore.find((e) => e.id === id);
   },
 
-  updateEnquiryPriority: (id: string, priority: EnquiryPriority): Enquiry | undefined => {
+  updateEnquiryPriority: async (id: string, priority: EnquiryPriority): Promise<Enquiry | undefined> => {
     const now = new Date().toISOString();
-    currentEnquiriesStore = currentEnquiriesStore.map((e) =>
-      e.id === id ? { ...e, priority, updatedAt: now } : e
-    );
+    currentEnquiriesStore = currentEnquiriesStore.map((e) => (e.id === id ? { ...e, priority, updatedAt: now } : e));
+
+    try {
+      const collection = await getEnquiriesCollection();
+      if (collection) {
+        await collection.updateOne({ id }, { $set: { priority, updatedAt: now } });
+      }
+    } catch (err) {
+      console.error("[CMS] MongoDB updateEnquiryPriority error:", err);
+    }
+
     return currentEnquiriesStore.find((e) => e.id === id);
   },
 
-  addEnquiryNote: (id: string, text: string, author: string): Enquiry | undefined => {
+  addEnquiryNote: async (id: string, text: string, author: string): Promise<Enquiry | undefined> => {
     const now = new Date().toISOString();
     const note = {
       id: `note-${Date.now()}`,
@@ -1076,20 +1393,51 @@ export const ContentRepository = {
       createdAt: now,
     };
 
-    currentEnquiriesStore = currentEnquiriesStore.map((e) =>
-      e.id === id
-        ? { ...e, internalNotes: [...e.internalNotes, note], updatedAt: now }
-        : e
-    );
+    let updatedEnquiry: Enquiry | undefined;
+    currentEnquiriesStore = currentEnquiriesStore.map((e) => {
+      if (e.id === id) {
+        updatedEnquiry = { ...e, internalNotes: [...(e.internalNotes || []), note], updatedAt: now };
+        return updatedEnquiry;
+      }
+      return e;
+    });
 
-    return currentEnquiriesStore.find((e) => e.id === id);
+    try {
+      const collection = await getEnquiriesCollection();
+      if (collection && updatedEnquiry) {
+        await collection.updateOne({ id }, { $set: { internalNotes: updatedEnquiry.internalNotes, updatedAt: now } });
+      }
+    } catch (err) {
+      console.error("[CMS] MongoDB addEnquiryNote error:", err);
+    }
+
+    return updatedEnquiry;
   },
 
-  archiveEnquiry: (id: string): Enquiry | undefined => {
+  archiveEnquiry: async (id: string): Promise<Enquiry | undefined> => {
     return ContentRepository.updateEnquiryStatus(id, "archived");
   },
 
-  getEnquiryCounts: (): EnquiryCounts => {
+  getEnquiryCounts: async (): Promise<EnquiryCounts> => {
+    try {
+      const collection = await getEnquiriesCollection();
+      if (collection) {
+        const total = await collection.countDocuments({});
+        const newCount = await collection.countDocuments({ status: "new" });
+        const inProgressCount = await collection.countDocuments({
+          status: { $in: ["in_progress", "contacted"] },
+        });
+        const highPriorityCount = await collection.countDocuments({
+          priority: { $in: ["high", "urgent"] },
+          status: { $nin: ["resolved", "archived"] },
+        });
+
+        return { total, newCount, inProgressCount, highPriorityCount };
+      }
+    } catch (err) {
+      console.error("[CMS] MongoDB getEnquiryCounts error:", err);
+    }
+
     const total = currentEnquiriesStore.length;
     const newCount = currentEnquiriesStore.filter((e) => e.status === "new").length;
     const inProgressCount = currentEnquiriesStore.filter(
@@ -1099,42 +1447,46 @@ export const ContentRepository = {
       (e) => (e.priority === "high" || e.priority === "urgent") && e.status !== "resolved" && e.status !== "archived"
     ).length;
 
-    return {
-      total,
-      newCount,
-      inProgressCount,
-      highPriorityCount,
-    };
+    return { total, newCount, inProgressCount, highPriorityCount };
   },
 
-  // PHASE 6 METHODS
-  getSEOSettings: (): SEOSettingsItem[] => currentSEOSettingsStore,
-  getSEOSettingByPageKey: (pageKey: string): SEOSettingsItem | undefined =>
-    currentSEOSettingsStore.find((item) => item.pageKey === pageKey),
-  updateSEOSetting: (pageKey: string, updated: Partial<SEOSettingsItem>): SEOSettingsItem => {
+  // SEO Settings
+  getSEOSettings: async (): Promise<SEOSettingsItem[]> => {
+    const data = await getCMSDocument<SEOSettingsItem[]>("seo", defaultSEOSettings);
+    currentSEOSettingsStore = data;
+    return data;
+  },
+  getSEOSettingByPageKey: async (pageKey: string): Promise<SEOSettingsItem | undefined> => {
+    const list = await ContentRepository.getSEOSettings();
+    return list.find((item) => item.pageKey === pageKey);
+  },
+  updateSEOSetting: async (pageKey: string, updated: Partial<SEOSettingsItem>): Promise<SEOSettingsItem> => {
+    const list = await ContentRepository.getSEOSettings();
     const now = new Date().toISOString();
-    currentSEOSettingsStore = currentSEOSettingsStore.map((item) =>
-      item.pageKey === pageKey ? { ...item, ...updated, updatedAt: now } : item
-    );
+    const updatedList = list.map((item) => (item.pageKey === pageKey ? { ...item, ...updated, updatedAt: now } : item));
+    await saveCMSDocument("seo", updatedList);
+    currentSEOSettingsStore = updatedList;
     return (
-      currentSEOSettingsStore.find((item) => item.pageKey === pageKey) ||
+      updatedList.find((item) => item.pageKey === pageKey) ||
       ({ pageKey, ...updated, updatedAt: now } as SEOSettingsItem)
     );
   },
 
-  // PHASE 7 — ADMIN USERS & RBAC METHODS
-  getAdminUsers: (): AdminUserRecord[] => currentAdminUsersStore,
-  getAdminUserById: (id: string): AdminUserRecord | undefined =>
-    currentAdminUsersStore.find((u) => u.id === id),
-  
-  createAdminUser: (input: {
+  // Admin Users
+  getAdminUsers: async (): Promise<AdminUserRecord[]> => getAdminUsersDB(),
+  getAdminUserById: async (id: string): Promise<AdminUserRecord | undefined> => {
+    const users = await getAdminUsersDB();
+    return users.find((u) => u.id === id);
+  },
+  createAdminUser: async (input: {
     name: string;
     email: string;
     role: AdminRole;
     status: AdminUserStatus;
-  }): { success: boolean; message: string; data?: AdminUserRecord } => {
+  }): Promise<{ success: boolean; message: string; data?: AdminUserRecord }> => {
+    const users = await getAdminUsersDB();
     const cleanEmail = input.email.trim().toLowerCase();
-    const existing = currentAdminUsersStore.find((u) => u.email.toLowerCase() === cleanEmail);
+    const existing = users.find((u) => u.email.toLowerCase() === cleanEmail);
     if (existing) {
       return { success: false, message: `An admin user with email '${cleanEmail}' already exists.` };
     }
@@ -1158,8 +1510,9 @@ export const ContentRepository = {
       updatedAt: now,
     };
 
-    currentAdminUsersStore = [newUser, ...currentAdminUsersStore];
-    ContentRepository.logActivity({
+    const updatedUsers = [newUser, ...users];
+    await saveAdminUsersDB(updatedUsers);
+    await ContentRepository.logActivity({
       actorName: "System",
       actorRole: "SUPER_ADMIN",
       action: "Created Admin User Account",
@@ -1170,15 +1523,15 @@ export const ContentRepository = {
     return { success: true, message: `Admin account for ${newUser.name} created successfully.`, data: newUser };
   },
 
-  updateAdminUser: (
+  updateAdminUser: async (
     id: string,
     updates: Partial<AdminUserRecord>,
     requesterId?: string
-  ): { success: boolean; message: string; data?: AdminUserRecord } => {
-    const target = currentAdminUsersStore.find((u) => u.id === id);
+  ): Promise<{ success: boolean; message: string; data?: AdminUserRecord }> => {
+    const users = await getAdminUsersDB();
+    const target = users.find((u) => u.id === id);
     if (!target) return { success: false, message: "User account not found." };
 
-    // GUARDRAIL 1: Self-Protection (Prevent removing own Super Admin role or deactivating self)
     if (requesterId && requesterId === id) {
       if (updates.status === "inactive") {
         return { success: false, message: "Security Warning: You cannot deactivate your own administrative account." };
@@ -1188,9 +1541,8 @@ export const ContentRepository = {
       }
     }
 
-    // GUARDRAIL 2: Prevent leaving zero active Super Admins
     if (target.role === "SUPER_ADMIN") {
-      const activeSuperAdmins = currentAdminUsersStore.filter((u) => u.role === "SUPER_ADMIN" && u.status === "active");
+      const activeSuperAdmins = users.filter((u) => u.role === "SUPER_ADMIN" && u.status === "active");
       const isDemotingOrDeactivating =
         (updates.status === "inactive" && target.status === "active") ||
         (updates.role && updates.role !== "SUPER_ADMIN");
@@ -1211,7 +1563,7 @@ export const ContentRepository = {
     };
 
     const now = new Date().toISOString();
-    currentAdminUsersStore = currentAdminUsersStore.map((u) => {
+    const updatedUsers = users.map((u) => {
       if (u.id === id) {
         return {
           ...u,
@@ -1223,9 +1575,10 @@ export const ContentRepository = {
       return u;
     });
 
-    const updatedUser = currentAdminUsersStore.find((u) => u.id === id);
+    await saveAdminUsersDB(updatedUsers);
+    const updatedUser = updatedUsers.find((u) => u.id === id);
 
-    ContentRepository.logActivity({
+    await ContentRepository.logActivity({
       actorName: "Super Admin",
       actorRole: "SUPER_ADMIN",
       action: "Updated Admin Account Details",
@@ -1236,79 +1589,81 @@ export const ContentRepository = {
     return { success: true, message: `Account details updated for ${target.name}.`, data: updatedUser };
   },
 
-  toggleAdminUserStatus: (id: string, requesterId?: string): { success: boolean; message: string; data?: AdminUserRecord } => {
-    const target = currentAdminUsersStore.find((u) => u.id === id);
+  toggleAdminUserStatus: async (id: string, requesterId?: string): Promise<{ success: boolean; message: string; data?: AdminUserRecord }> => {
+    const users = await getAdminUsersDB();
+    const target = users.find((u) => u.id === id);
     if (!target) return { success: false, message: "User account not found." };
     const newStatus: AdminUserStatus = target.status === "active" ? "inactive" : "active";
     return ContentRepository.updateAdminUser(id, { status: newStatus }, requesterId);
   },
 
-  // ACTIVITY LOGS
-  getActivityLogs: (): ActivityLogEntry[] => currentActivityLogsStore,
-  logActivity: (entry: {
+  // Activity Logs
+  getActivityLogs: async (): Promise<ActivityLogEntry[]> => getActivityLogsDB(),
+  logActivity: async (entry: {
     actorName: string;
     actorRole: AdminRole;
     action: string;
     entityType: string;
     entityTitle: string;
-  }): ActivityLogEntry => {
+  }): Promise<ActivityLogEntry> => {
     const newEntry: ActivityLogEntry = {
+      ...entry,
       id: `act-${Date.now()}`,
-      actorName: entry.actorName,
-      actorRole: entry.actorRole,
-      action: entry.action,
-      entityType: entry.entityType,
-      entityTitle: entry.entityTitle,
       timestamp: new Date().toISOString(),
     };
-
-    currentActivityLogsStore = [newEntry, ...currentActivityLogsStore.slice(0, 49)];
-    return newEntry;
+    return logActivityDB(newEntry);
   },
 
-  getFAQSection: (): FAQSectionContent => {
-    return {
-      ...currentFAQSectionStore,
-      items: [...currentFAQSectionStore.items],
-    };
+  // FAQ Section
+  getFAQSection: async (): Promise<FAQSectionContent> => {
+    const data = await getCMSDocument<FAQSectionContent>("faq", defaultFAQSectionContent);
+    currentFAQSectionStore = data;
+    return data;
   },
 
-  updateFAQSection: (updatedData: Partial<FAQSectionContent>): FAQSectionContent => {
+  updateFAQSection: async (updatedData: Partial<FAQSectionContent>): Promise<FAQSectionContent> => {
+    const current = await ContentRepository.getFAQSection();
     currentFAQSectionStore = {
-      ...currentFAQSectionStore,
+      ...current,
       ...updatedData,
-      items: updatedData.items ? [...updatedData.items] : currentFAQSectionStore.items,
+      items: updatedData.items ? [...updatedData.items] : current.items,
     };
+    await saveCMSDocument("faq", currentFAQSectionStore);
     return { ...currentFAQSectionStore };
   },
 
-  createFAQItem: (itemData: Omit<FAQItem, "id">): FAQItem => {
+  createFAQItem: async (itemData: Omit<FAQItem, "id">): Promise<FAQItem> => {
+    const current = await ContentRepository.getFAQSection();
     const newItem: FAQItem = {
       ...itemData,
       id: `faq-${Date.now()}`,
     };
-    currentFAQSectionStore.items.push(newItem);
+    currentFAQSectionStore = { ...current, items: [...current.items, newItem] };
+    await saveCMSDocument("faq", currentFAQSectionStore);
     return newItem;
   },
 
-  updateFAQItem: (id: string, updatedData: Partial<FAQItem>): FAQItem | null => {
-    const idx = currentFAQSectionStore.items.findIndex((p: FAQItem) => p.id === id);
+  updateFAQItem: async (id: string, updatedData: Partial<FAQItem>): Promise<FAQItem | null> => {
+    const current = await ContentRepository.getFAQSection();
+    const idx = current.items.findIndex((p: FAQItem) => p.id === id);
     if (idx === -1) return null;
-    currentFAQSectionStore.items[idx] = {
-      ...currentFAQSectionStore.items[idx],
+    const updatedItems = [...current.items];
+    updatedItems[idx] = {
+      ...updatedItems[idx],
       ...updatedData,
     };
+    currentFAQSectionStore = { ...current, items: updatedItems };
+    await saveCMSDocument("faq", currentFAQSectionStore);
     return { ...currentFAQSectionStore.items[idx] };
   },
 
-  deleteFAQItem: (id: string): boolean => {
-    const initialLen = currentFAQSectionStore.items.length;
-    currentFAQSectionStore.items = currentFAQSectionStore.items.filter((p: FAQItem) => p.id !== id);
-    return currentFAQSectionStore.items.length < initialLen;
+  deleteFAQItem: async (id: string): Promise<boolean> => {
+    const current = await ContentRepository.getFAQSection();
+    const initialLen = current.items.length;
+    const filtered = current.items.filter((p: FAQItem) => p.id !== id);
+    if (filtered.length === initialLen) return false;
+    currentFAQSectionStore = { ...current, items: filtered };
+    await saveCMSDocument("faq", currentFAQSectionStore);
+    return true;
   },
-};
-
-let currentFAQSectionStore: FAQSectionContent = {
-  ...defaultFAQData,
-  items: [...defaultFAQData.items],
 };

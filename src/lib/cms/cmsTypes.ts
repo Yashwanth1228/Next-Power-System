@@ -316,6 +316,7 @@ export interface AdminUserRecord {
   role: AdminRole;
   roleTitle?: string;
   status: any;
+  passwordHash?: string;
   createdAt: string;
   updatedAt: string;
   lastLoginAt?: string;

@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     const sanitizedMessage = sanitizeString(message);
 
     // 3. Persist Enquiry Record via ContentRepository
-    const newEnquiry = ContentRepository.createEnquiry({
+    const newEnquiry = await ContentRepository.createEnquiry({
       name: sanitizedName,
       email: sanitizedEmail,
       phone: sanitizedPhone,

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const content = ContentRepository.getHomepageContent();
+  const content = await ContentRepository.getHomepageContent();
   return NextResponse.json({ success: true, data: content });
 }
 
@@ -16,7 +17,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const updated = ContentRepository.updateHomepageContent(body);
+    const updated = await ContentRepository.updateHomepageContent(body);
+    revalidatePath("/");
     return NextResponse.json({
       success: true,
       message: "Homepage content updated successfully.",

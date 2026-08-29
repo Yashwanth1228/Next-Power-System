@@ -15,7 +15,7 @@ export const metadata = {
 };
 
 export default async function ContactPage() {
-  const siteSettings = ContentRepository.getSiteSettings();
+  const siteSettings = await ContentRepository.getSiteSettings();
   const contactInfo = siteSettings?.contact || companyData.contactPlaceholder;
 
   const mapsUrl = contactInfo.googleMapsUrl?.trim();

@@ -2,12 +2,18 @@ import React from "react";
 import Link from "next/link";
 import { companyData } from "@/data/companyData";
 import { businessDivisions } from "@/data/divisionsData";
-import { piuUnitsData } from "@/data/telecomData";
 import { Container } from "@/components/ui/Container";
-import { Mail, Phone, MapPin, Shield, ArrowUpRight } from "lucide-react";
+import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
 export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
+
+  const quickLinks = [
+    { title: "Home", href: "/" },
+    { title: "About Us", href: "/about" },
+    { title: "Project Gallery", href: "/gallery" },
+    { title: "Contact Us", href: "/contact" },
+  ];
 
   return (
     <footer className="bg-[#08090D] text-slate-300 border-t border-slate-800/80">
@@ -34,7 +40,27 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: Business Divisions */}
+          {/* Column 2: Quick Links */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+              Quick Links
+            </h3>
+            <ul className="space-y-2 text-sm">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="hover:text-orange-400 text-slate-400 transition-colors flex items-center gap-1 group"
+                  >
+                    <span>{link.title}</span>
+                    <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-orange-400" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Business Divisions */}
           <div className="space-y-3">
             <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider">
               Business Divisions
@@ -54,26 +80,7 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 3: Telecom PIU Units */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider">
-              Telecom PIU Units
-            </h3>
-            <ul className="space-y-2 text-sm">
-              {piuUnitsData.map((unit) => (
-                <li key={unit.id} className="flex items-center justify-between text-slate-400">
-                  <Link href="/telecom-services" className="hover:text-cyan-400 transition-colors">
-                    {unit.name}
-                  </Link>
-                  <span className="text-[10px] font-mono bg-[#111827] text-cyan-400 border border-cyan-900/60 px-1.5 py-0.5 rounded">
-                    {unit.code}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Contact Placeholder */}
+          {/* Column 4: Corporate Enquiries */}
           <div className="space-y-3">
             <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider">
               Corporate Enquiries
@@ -117,10 +124,6 @@ export const Footer: React.FC = () => {
             </Link>
             <Link href="/contact" className="hover:text-slate-300 transition-colors">
               Terms of Service
-            </Link>
-            <Link href="/admin" className="hover:text-slate-300 transition-colors flex items-center gap-1">
-              <Shield className="w-3 h-3 text-orange-400" />
-              <span>Admin Portal</span>
             </Link>
           </div>
         </div>

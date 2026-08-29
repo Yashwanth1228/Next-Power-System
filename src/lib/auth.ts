@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { AdminUser } from "@/types/admin";
 
 export const AUTH_COOKIE_NAME = "nps_admin_session";
@@ -7,14 +8,10 @@ export interface SessionPayload {
   expiresAt: number;
 }
 
-// Configured default admin credentials (overridden by env variables in production)
-const DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@nextpowersystem.com";
-const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
-
 export const defaultAdminUser: AdminUser = {
   id: "admin-dhanraj-01",
   name: "Dhanraj R.N.",
-  email: DEFAULT_ADMIN_EMAIL,
+  email: "admin@nextpowersystem.com",
   role: "SUPER_ADMIN",
   roleTitle: "Owner & Super Admin",
   createdAt: "2026-01-01T00:00:00Z",
@@ -22,29 +19,61 @@ export const defaultAdminUser: AdminUser = {
 };
 
 /**
- * Validates provided credentials against server environment configuration.
- * Never exposes credentials to client-side code.
+ * Strong password hashing using bcryptjs (10 salt rounds)
  */
-export function verifyCredentials(emailInput: string, passwordInput: string): AdminUser | null {
-  const cleanEmail = emailInput.trim().toLowerCase();
-  const targetEmail = DEFAULT_ADMIN_EMAIL.toLowerCase();
+export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 10);
+}
 
-  if (cleanEmail === targetEmail && passwordInput === DEFAULT_ADMIN_PASSWORD) {
-    return {
-      ...defaultAdminUser,
-      lastLoginAt: new Date().toISOString(),
-    };
+/**
+ * Compare plain-text password against bcrypt hash
+ */
+export async function verifyPassword(password: string, hash: string): Promise<boolean> {
+  if (!password || !hash) return false;
+  try {
+    return await bcrypt.compare(password, hash);
+  } catch {
+    return false;
   }
+}
 
-  return null;
+/**
+ * Validate password requirements:
+ * - Minimum 8 characters
+ * - Non-empty
+ * - Matches confirmation if provided
+ */
+export function validatePasswordRequirements(
+  password: string,
+  confirmPassword?: string
+): { valid: boolean; message?: string } {
+  if (!password || password.trim().length === 0) {
+    return { valid: false, message: "Password cannot be empty." };
+  }
+  if (password.length < 8) {
+    return { valid: false, message: "Password must be at least 8 characters in length." };
+  }
+  if (confirmPassword !== undefined && password !== confirmPassword) {
+    return { valid: false, message: "Passwords do not match." };
+  }
+  return { valid: true };
+}
+
+/**
+ * Strip sensitive credentials (passwordHash, password) before returning user objects to the client.
+ */
+export function sanitizeAdminUser<T extends Record<string, any>>(user: T): Omit<T, "passwordHash" | "password"> {
+  const { passwordHash, password, ...safeUser } = user;
+  return safeUser as Omit<T, "passwordHash" | "password">;
 }
 
 /**
  * Creates session payload string for HTTP-only cookie storage.
  */
 export function createSessionToken(user: AdminUser): string {
+  const safeUser = sanitizeAdminUser(user) as AdminUser;
   const expiresAt = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
-  const payload: SessionPayload = { user, expiresAt };
+  const payload: SessionPayload = { user: safeUser, expiresAt };
   return Buffer.from(JSON.stringify(payload)).toString("base64");
 }
 

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function GET() {
-  const items = ContentRepository.getGalleryItems();
+  const items = await ContentRepository.getGalleryItems();
   return NextResponse.json({ success: true, data: items });
 }
 
@@ -16,7 +17,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const updated = ContentRepository.saveGalleryItems(body);
+    const updated = await ContentRepository.saveGalleryItems(body);
+    revalidatePath("/gallery");
     return NextResponse.json({
       success: true,
       message: "Gallery items updated successfully.",
