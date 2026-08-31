@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME, parseSessionToken } from "@/lib/auth";
+import { validatePasswordRequirements, hashPassword } from "@/lib/password";
 import { ContentRepository } from "@/lib/cms/cmsRepository";
 import { hasPermission } from "@/config/permissions";
 
@@ -33,20 +34,26 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { action, id, name, email, role, status } = body;
+    const { action, id, name, email, password, confirmPassword, role, status } = body;
 
     if (action === "create") {
       if (!hasPermission(user.role, "users.create")) {
         return NextResponse.json({ success: false, message: "Forbidden: You cannot create user accounts." }, { status: 403 });
       }
 
-      if (!name || !email || !role) {
-        return NextResponse.json({ success: false, message: "Name, email, and role are required." }, { status: 400 });
+      if (!name || !email || !role || !password) {
+        return NextResponse.json({ success: false, message: "Name, email, password, and role are required." }, { status: 400 });
+      }
+
+      const passCheck = validatePasswordRequirements(password, confirmPassword);
+      if (!passCheck.valid) {
+        return NextResponse.json({ success: false, message: passCheck.message }, { status: 400 });
       }
 
       const result = await ContentRepository.createAdminUser({
         name,
         email,
+        password,
         role,
         status: status || "active",
       });
@@ -56,14 +63,24 @@ export async function POST(request: Request) {
 
     if (action === "update") {
       if (!hasPermission(user.role, "users.update")) {
-        return NextResponse.json({ success: false, message: "Forbidden: You cannot update user roles." }, { status: 403 });
+        return NextResponse.json({ success: false, message: "Forbidden: You cannot update user accounts." }, { status: 403 });
       }
 
       if (!id) {
         return NextResponse.json({ success: false, message: "User ID is required." }, { status: 400 });
       }
 
-      const result = await ContentRepository.updateAdminUser(id, { name, email, role, status }, user.id);
+      const updatesObj: Record<string, any> = { name, email, role, status };
+
+      if (password && password.trim().length > 0) {
+        const passCheck = validatePasswordRequirements(password, confirmPassword);
+        if (!passCheck.valid) {
+          return NextResponse.json({ success: false, message: passCheck.message }, { status: 400 });
+        }
+        updatesObj.passwordHash = await hashPassword(password);
+      }
+
+      const result = await ContentRepository.updateAdminUser(id, updatesObj, user.id);
       return NextResponse.json(result, { status: result.success ? 200 : 400 });
     }
 

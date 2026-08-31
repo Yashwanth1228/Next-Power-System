@@ -40,7 +40,7 @@ export const AdminProfileMenu: React.FC<AdminProfileMenuProps> = ({ user }) => {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2.5 p-1.5 pl-2.5 rounded-full hover:bg-slate-100 transition-colors border border-slate-200 bg-white"
+        className="flex items-center gap-2.5 p-1.5 pl-2.5 rounded-full hover:bg-slate-100 transition-colors border border-slate-200 bg-white cursor-pointer"
         aria-expanded={open}
         aria-haspopup="true"
       >
@@ -59,7 +59,7 @@ export const AdminProfileMenu: React.FC<AdminProfileMenuProps> = ({ user }) => {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl border border-slate-200 shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl border border-slate-200 shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-1">
           {/* User Details Header */}
           <div className="p-3 bg-slate-50 rounded-xl space-y-1 border border-slate-100 mb-1">
             <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
@@ -75,11 +75,11 @@ export const AdminProfileMenu: React.FC<AdminProfileMenuProps> = ({ user }) => {
             </div>
           </div>
 
-          {/* Actions */}
+          {/* Logout Action */}
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors disabled:opacity-50"
+            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
           >
             <LogOut className="w-4 h-4 text-rose-600" />
             <span>{loggingOut ? "Logging out..." : "Sign Out"}</span>

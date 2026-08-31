@@ -21,6 +21,9 @@ import {
   X,
   History,
   Activity,
+  Eye,
+  EyeOff,
+  Lock,
 } from "lucide-react";
 
 export default function AdminUsersPage() {
@@ -38,16 +41,28 @@ export default function AdminUsersPage() {
   // Modal States
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editUser, setEditUser] = useState<AdminUserRecord | null>(null);
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
+  const [showCreateConfirm, setShowCreateConfirm] = useState(false);
+
+  // Edit User Password States
+  const [editPassword, setEditPassword] = useState("");
+  const [editConfirmPassword, setEditConfirmPassword] = useState("");
+  const [showEditPassword, setShowEditPassword] = useState(false);
+  const [showEditConfirmPassword, setShowEditConfirmPassword] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState<{
     name: string;
     email: string;
+    password: string;
+    confirmPassword: string;
     role: AdminRole;
     status: "active" | "inactive";
   }>({
     name: "",
     email: "",
+    password: "",
+    confirmPassword: "",
     role: "CONTENT_MANAGER",
     status: "active",
   });
@@ -108,6 +123,18 @@ export default function AdminUsersPage() {
     setSubmitting(true);
     setMessage(null);
 
+    if (formData.password.length < 8) {
+      setMessage({ type: "error", text: "Password must be at least 8 characters long." });
+      setSubmitting(false);
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setMessage({ type: "error", text: "Passwords do not match." });
+      setSubmitting(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/admin/users", {
         method: "POST",
@@ -116,6 +143,8 @@ export default function AdminUsersPage() {
           action: "create",
           name: formData.name,
           email: formData.email,
+          password: formData.password,
+          confirmPassword: formData.confirmPassword,
           role: formData.role,
           status: formData.status,
         }),
@@ -126,7 +155,7 @@ export default function AdminUsersPage() {
         setMessage({ type: "success", text: result.message });
         setUsersList([result.data, ...usersList]);
         setCreateModalOpen(false);
-        setFormData({ name: "", email: "", role: "CONTENT_MANAGER", status: "active" });
+        setFormData({ name: "", email: "", password: "", confirmPassword: "", role: "CONTENT_MANAGER", status: "active" });
       } else {
         setMessage({ type: "error", text: result.message || "Failed to create user account." });
       }
@@ -140,6 +169,18 @@ export default function AdminUsersPage() {
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editUser) return;
+
+    if (editPassword.trim().length > 0) {
+      if (editPassword.length < 8) {
+        setMessage({ type: "error", text: "New password must be at least 8 characters long." });
+        return;
+      }
+      if (editPassword !== editConfirmPassword) {
+        setMessage({ type: "error", text: "New passwords do not match." });
+        return;
+      }
+    }
+
     setSubmitting(true);
     setMessage(null);
 
@@ -154,6 +195,8 @@ export default function AdminUsersPage() {
           email: editUser.email,
           role: editUser.role,
           status: editUser.status,
+          password: editPassword,
+          confirmPassword: editConfirmPassword,
         }),
       });
 
@@ -162,6 +205,8 @@ export default function AdminUsersPage() {
         setMessage({ type: "success", text: result.message });
         setUsersList(usersList.map((u) => (u.id === editUser.id ? result.data : u)));
         setEditUser(null);
+        setEditPassword("");
+        setEditConfirmPassword("");
       } else {
         setMessage({ type: "error", text: result.message || "Failed to update user." });
       }
@@ -382,7 +427,11 @@ export default function AdminUsersPage() {
 
                     <td className="px-6 py-4 text-right space-x-2">
                       <Button
-                        onClick={() => setEditUser(u)}
+                        onClick={() => {
+                          setEditUser(u);
+                          setEditPassword("");
+                          setEditConfirmPassword("");
+                        }}
                         variant="outline"
                         size="sm"
                         className="rounded-xl font-semibold text-xs py-1 px-2.5"
@@ -470,6 +519,46 @@ export default function AdminUsersPage() {
                   placeholder="e.g. ramesh@nextpowersystem.com"
                   required
                 />
+              </AdminFormField>
+
+              <AdminFormField label="Initial Password" required>
+                <div className="relative">
+                  <input
+                    type={showCreatePassword ? "text" : "password"}
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    placeholder="At least 8 characters"
+                    className="w-full pl-3.5 pr-10 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCreatePassword(!showCreatePassword)}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                  >
+                    {showCreatePassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </AdminFormField>
+
+              <AdminFormField label="Confirm Password" required>
+                <div className="relative">
+                  <input
+                    type={showCreateConfirm ? "text" : "password"}
+                    value={formData.confirmPassword}
+                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    placeholder="Re-enter password"
+                    className="w-full pl-3.5 pr-10 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateConfirm(!showCreateConfirm)}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                  >
+                    {showCreateConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </AdminFormField>
 
               <AdminFormField label="Assigned Access Control Role" required>
@@ -564,6 +653,55 @@ export default function AdminUsersPage() {
                   <option value="inactive">Inactive</option>
                 </select>
               </AdminFormField>
+
+              {/* CHANGE / RESET PASSWORD IN EDIT USER MODAL */}
+              <div className="pt-3 border-t border-slate-100 space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
+                  <Lock className="w-3.5 h-3.5 text-orange-600" />
+                  <span>Change / Reset Account Password (Optional)</span>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Leave blank to keep current password. Enter a new password to reset or update this administrator&apos;s password.
+                </p>
+
+                <AdminFormField label="New Password">
+                  <div className="relative">
+                    <input
+                      type={showEditPassword ? "text" : "password"}
+                      value={editPassword}
+                      onChange={(e) => setEditPassword(e.target.value)}
+                      placeholder="Leave blank to keep existing"
+                      className="w-full pl-3.5 pr-10 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowEditPassword(!showEditPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                    >
+                      {showEditPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </AdminFormField>
+
+                <AdminFormField label="Confirm New Password">
+                  <div className="relative">
+                    <input
+                      type={showEditConfirmPassword ? "text" : "password"}
+                      value={editConfirmPassword}
+                      onChange={(e) => setEditConfirmPassword(e.target.value)}
+                      placeholder="Re-enter new password to confirm"
+                      className="w-full pl-3.5 pr-10 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowEditConfirmPassword(!showEditConfirmPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                    >
+                      {showEditConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </AdminFormField>
+              </div>
 
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
                 <Button type="button" onClick={() => setEditUser(null)} variant="outline" size="sm">

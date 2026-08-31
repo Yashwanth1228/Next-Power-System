@@ -28,7 +28,8 @@ import {
 } from "./cmsTypes";
 import { AdminRole } from "@/types/admin";
 import { getMongoDb, getEnquiriesCollection } from "@/lib/mongodb";
-import { hashPassword, sanitizeAdminUser } from "@/lib/auth";
+import { sanitizeAdminUser } from "@/lib/auth";
+import { hashPassword } from "@/lib/password";
 import { companyData } from "@/data/companyData";
 import { heroSlidesData } from "@/data/heroData";
 import { businessDivisions } from "@/data/divisionsData";
@@ -1473,23 +1474,39 @@ export const ContentRepository = {
   },
 
   // Admin Users
-  getAdminUsers: async (): Promise<AdminUserRecord[]> => getAdminUsersDB(),
+  getAdminUsers: async (): Promise<AdminUserRecord[]> => {
+    const users = await getAdminUsersDBInternal();
+    return users.map((u) => sanitizeAdminUser(u) as AdminUserRecord);
+  },
+  getAdminUserByEmail: async (email: string): Promise<AdminUserRecord | undefined> => {
+    const cleanEmail = email.trim().toLowerCase();
+    const users = await getAdminUsersDBInternal();
+    return users.find((u) => u.email.trim().toLowerCase() === cleanEmail);
+  },
   getAdminUserById: async (id: string): Promise<AdminUserRecord | undefined> => {
-    const users = await getAdminUsersDB();
-    return users.find((u) => u.id === id);
+    const users = await getAdminUsersDBInternal();
+    const target = users.find((u) => u.id === id);
+    return target ? (sanitizeAdminUser(target) as AdminUserRecord) : undefined;
   },
   createAdminUser: async (input: {
     name: string;
     email: string;
+    password: string;
     role: AdminRole;
     status: AdminUserStatus;
   }): Promise<{ success: boolean; message: string; data?: AdminUserRecord }> => {
-    const users = await getAdminUsersDB();
+    const users = await getAdminUsersDBInternal();
     const cleanEmail = input.email.trim().toLowerCase();
-    const existing = users.find((u) => u.email.toLowerCase() === cleanEmail);
+    const existing = users.find((u) => u.email.trim().toLowerCase() === cleanEmail);
     if (existing) {
-      return { success: false, message: `An admin user with email '${cleanEmail}' already exists.` };
+      return { success: false, message: "An account with this email already exists." };
     }
+
+    if (!input.password || input.password.length < 8) {
+      return { success: false, message: "Password must be at least 8 characters in length." };
+    }
+
+    const passwordHash = await hashPassword(input.password);
 
     const roleTitles: Record<AdminRole, string> = {
       SUPER_ADMIN: "Owner & Super Admin",
@@ -1506,6 +1523,7 @@ export const ContentRepository = {
       role: input.role,
       roleTitle: roleTitles[input.role] || input.role,
       status: input.status,
+      passwordHash,
       createdAt: now,
       updatedAt: now,
     };
@@ -1520,7 +1538,39 @@ export const ContentRepository = {
       entityTitle: `${newUser.name} (${newUser.role})`,
     });
 
-    return { success: true, message: `Admin account for ${newUser.name} created successfully.`, data: newUser };
+    return {
+      success: true,
+      message: `Admin account for ${newUser.name} created successfully.`,
+      data: sanitizeAdminUser(newUser) as AdminUserRecord,
+    };
+  },
+
+  updateAdminPassword: async (
+    id: string,
+    newPasswordHash: string
+  ): Promise<{ success: boolean; message: string }> => {
+    const users = await getAdminUsersDBInternal();
+    const target = users.find((u) => u.id === id);
+    if (!target) return { success: false, message: "User account not found." };
+
+    const now = new Date().toISOString();
+    const updatedUsers = users.map((u) =>
+      u.id === id ? { ...u, passwordHash: newPasswordHash, updatedAt: now } : u
+    );
+
+    await saveAdminUsersDB(updatedUsers);
+    return { success: true, message: "Password changed successfully." };
+  },
+
+  updateAdminLastLogin: async (id: string): Promise<void> => {
+    try {
+      const users = await getAdminUsersDBInternal();
+      const now = new Date().toISOString();
+      const updatedUsers = users.map((u) => (u.id === id ? { ...u, lastLoginAt: now } : u));
+      await saveAdminUsersDB(updatedUsers);
+    } catch (err) {
+      console.error("[CMS] updateAdminLastLogin error:", err);
+    }
   },
 
   updateAdminUser: async (
@@ -1528,7 +1578,7 @@ export const ContentRepository = {
     updates: Partial<AdminUserRecord>,
     requesterId?: string
   ): Promise<{ success: boolean; message: string; data?: AdminUserRecord }> => {
-    const users = await getAdminUsersDB();
+    const users = await getAdminUsersDBInternal();
     const target = users.find((u) => u.id === id);
     if (!target) return { success: false, message: "User account not found." };
 
@@ -1586,11 +1636,15 @@ export const ContentRepository = {
       entityTitle: `${target.name} (${updates.role || target.role})`,
     });
 
-    return { success: true, message: `Account details updated for ${target.name}.`, data: updatedUser };
+    return {
+      success: true,
+      message: `Account details updated for ${target.name}.`,
+      data: updatedUser ? (sanitizeAdminUser(updatedUser) as AdminUserRecord) : undefined,
+    };
   },
 
   toggleAdminUserStatus: async (id: string, requesterId?: string): Promise<{ success: boolean; message: string; data?: AdminUserRecord }> => {
-    const users = await getAdminUsersDB();
+    const users = await getAdminUsersDBInternal();
     const target = users.find((u) => u.id === id);
     if (!target) return { success: false, message: "User account not found." };
     const newStatus: AdminUserStatus = target.status === "active" ? "inactive" : "active";

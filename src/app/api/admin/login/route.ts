@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { verifyCredentials, createSessionToken, AUTH_COOKIE_NAME } from "@/lib/auth";
+import { createSessionToken, AUTH_COOKIE_NAME, sanitizeAdminUser } from "@/lib/auth";
+import { verifyPassword } from "@/lib/password";
+import { ContentRepository } from "@/lib/cms/cmsRepository";
 
 export async function POST(request: Request) {
   try {
@@ -13,20 +15,32 @@ export async function POST(request: Request) {
       );
     }
 
-    const user = verifyCredentials(email, password);
+    const user = await ContentRepository.getAdminUserByEmail(email);
 
-    if (!user) {
+    if (!user || user.status !== "active") {
       return NextResponse.json(
-        { success: false, message: "Invalid administrator credentials." },
+        { success: false, message: "Invalid email or password." },
         { status: 401 }
       );
     }
 
-    const token = createSessionToken(user);
+    const isMatch = await verifyPassword(password, user.passwordHash || "");
+
+    if (!isMatch) {
+      return NextResponse.json(
+        { success: false, message: "Invalid email or password." },
+        { status: 401 }
+      );
+    }
+
+    await ContentRepository.updateAdminLastLogin(user.id);
+    const safeUser = sanitizeAdminUser(user);
+
+    const token = createSessionToken(safeUser as any);
     const response = NextResponse.json({
       success: true,
       message: "Authentication successful.",
-      user,
+      user: safeUser,
     });
 
     // Set secure HTTP-Only session cookie
